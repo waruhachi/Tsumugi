@@ -1,0 +1,7 @@
+.theos/
+build/
+packages/
+Inputs/
+__pycache__/
+*.log
+.DS_Store
