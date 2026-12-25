@@ -64,6 +64,7 @@ You can turn the JIT back on in the settings:
 - The camera and microphone may not work in web pages. This hasn't been tested.
 - `ManagedMediaSource` is off.
 - Up to iOS 16, WebM files with Opus or Vorbis sound don't play their sound, and Web Audio can't decode them. Sites that check first, such as YouTube, use AAC.
+- AVIF pictures don't show before iOS 16.
 - On iPads with iOS 14, a page can't copy a frame from a streamed video into a canvas.
 - On iOS 17, a video that goes full screen before any of it has loaded may stay black. Playing it first avoids that.
 - Up to iOS 16, WebCodecs handles VP8 but not H.264. Ordinary H.264 video does work.
