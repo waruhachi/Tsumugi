@@ -48,7 +48,7 @@ int TsumugiMakeCurve25519KeyPair(void *random, uint8_t *publicKey, uint8_t *secr
 @implementation TsumugiVisibilityPropagationView
 
 - (instancetype)initWithFrame:(CGRect)frame pid:(pid_t)processIdentifier environmentIdentifier:(NSString *)environmentIdentifier {
-	return [self initWithFrame:frame];
+	return (TsumugiVisibilityPropagationView *)TsumugiCreateVisibilityView(processIdentifier, environmentIdentifier) ?: [self initWithFrame:frame];
 }
 
 @end
@@ -67,6 +67,7 @@ int TsumugiMakeCurve25519KeyPair(void *random, uint8_t *publicKey, uint8_t *secr
 
 @implementation TsumugiHelperProcess {
 	NSString *_service;
+	xpc_connection_t _connection;
 }
 
 + (void)startService:(NSString *)service completion:(void (^)(TsumugiHelperProcess *process, NSError *error))completion {
@@ -89,7 +90,9 @@ int TsumugiMakeCurve25519KeyPair(void *random, uint8_t *publicKey, uint8_t *secr
 }
 
 - (xpc_connection_t)makeLibXPCConnectionError:(NSError **)error {
-	return TsumugiCreateHelperConnection(_service);
+	_connection = TsumugiCreateHelperConnection(_service);
+
+	return _connection;
 }
 
 - (id)grantCapability:(id)capability error:(NSError **)error {
@@ -100,8 +103,8 @@ int TsumugiMakeCurve25519KeyPair(void *random, uint8_t *publicKey, uint8_t *secr
 	return nil;
 }
 
-- (id)createVisibilityPropagationInteraction {
-	return nil;
+- (id<UIInteraction>)createVisibilityPropagationInteraction {
+	return _connection ? [[TsumugiVisibilityInteraction alloc] initWithConnection:_connection] : nil;
 }
 
 - (void)invalidate {

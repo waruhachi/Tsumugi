@@ -6,6 +6,7 @@
 #import <objc/runtime.h>
 
 #import "TsumugiLibraries.h"
+#import "TsumugiVisibility.h"
 
 #define TSUMUGI_EXPORT __attribute__((visibility("default")))
 
