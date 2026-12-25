@@ -1,0 +1,134 @@
+#import "TsumugiPreferences.h"
+
+static id (*TsumugiPreferencesInit)(id preferences, SEL selector);
+
+BOOL TsumugiUsesGPUProcess(void) {
+	if (@available(iOS 17, *)) return YES;
+
+#if DEBUG
+	return !access([TsumugiSiblingPath(@"../GPUProcess") fileSystemRepresentation], F_OK);
+#else
+	return NO;
+#endif
+}
+
+// Only used with a GPU process. Without one, a video can't fill the screen while this is on.
+static NSString *const TsumugiBlockLayerRehosting = @"BlockMediaLayerRehostingInWebContentProcess";
+
+static NSString *const TsumugiPasskeys = @"WebAuthenticationEnabled";
+
+// iOS 17.4's way to ask for a passkey. It ends the app when its classes are missing, and the older way still works.
+static NSString *const TsumugiNewPasskeys = @"WebAuthenticationASEnabled";
+
+// These can't draw WebGL without a GPU process, and WebKit fixed several memory bugs in them after iOS 17.
+static NSString *const TsumugiOffscreenCanvas = @"OffscreenCanvasEnabled";
+static NSString *const TsumugiOffscreenCanvasInWorkers = @"OffscreenCanvasInWorkersEnabled";
+
+static BOOL TsumugiMustStayOff(NSString *key) {
+	// The sheet that asks for a passkey takes none of our questions before iOS 15.
+	BOOL passkeys = NO;
+	if (@available(iOS 15, *)) passkeys = YES;
+	if (!passkeys && [key isEqualToString:TsumugiPasskeys]) return YES;
+
+	if (!TsumugiUsesGPUProcess() && ([key containsString:@"GPUProcess"] || [key isEqualToString:TsumugiBlockLayerRehosting])) return YES;
+
+	return [@[@"ManagedMediaSourceEnabled", TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiNewPasskeys] containsObject:key];
+}
+
+static void TsumugiApplySettings(id<TsumugiPreferences> preferences) {
+	NSDictionary<NSString *, id> *settings = TsumugiCurrentSettings();
+	if (!TsumugiSettingIsOn(settings, TSUMUGI_SETTING_WEBGL, YES)) [preferences _setWebGLEnabled:NO];
+	if (!TsumugiSettingIsOn(settings, TSUMUGI_SETTING_CALLS, YES)) [preferences _setPeerConnectionEnabled:NO];
+}
+
+static void TsumugiTurnFeaturesOff(id<TsumugiPreferences> preferences) {
+	Class class = object_getClass(preferences);
+
+	for (id<TsumugiFeature> feature in [class _internalDebugFeatures])
+		if (TsumugiMustStayOff([feature key])) [preferences _setEnabled:NO forInternalDebugFeature:feature];
+	for (id<TsumugiFeature> feature in [class _experimentalFeatures])
+		if (TsumugiMustStayOff([feature key])) [preferences _setEnabled:NO forExperimentalFeature:feature];
+
+	void *image = TsumugiOpenLibrary("/System/Library/Frameworks/WebKit.framework/WebKit", RTLD_NOW);
+	void (*setValue)(id, bool, void *) = image ? dlsym(image, "WKPreferencesSetBoolValueForKeyForTesting") : NULL;
+	void *(*createString)(CFStringRef) = image ? dlsym(image, "WKStringCreateWithCFString") : NULL;
+	void (*release)(void *) = image ? dlsym(image, "WKRelease") : NULL;
+	if (!setValue || !createString || !release) return;
+
+	// ManagedMediaSourceEnabled: iPhones got it in iOS 17, and it accepts no format on iOS 16. Sites that find it stop using what works.
+	for (NSString *key in @[@"ManagedMediaSourceEnabled", TsumugiBlockLayerRehosting, TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiPasskeys, TsumugiNewPasskeys, @"UseGPUProcessForMediaEnabled", @"WebRTCPlatformCodecsInGPUProcessEnabled", @"UseGPUProcessForDisplayCapture", @"CaptureVideoInGPUProcessEnabled", @"CaptureAudioInGPUProcessEnabled"]) {
+		if (!TsumugiMustStayOff(key)) continue;
+
+		void *string = createString((__bridge CFStringRef)key);
+		setValue(preferences, false, string);
+		release(string);
+	}
+}
+
+static id TsumugiPreferencesStart(id preferences, SEL selector) {
+	preferences = TsumugiPreferencesInit(preferences, selector);
+	if (!preferences) return nil;
+
+	TsumugiTurnFeaturesOff(preferences);
+	TsumugiApplySettings(preferences);
+
+	return preferences;
+}
+
+// Safari sets every feature to its own default, which would turn these back on.
+static void TsumugiKeepFeaturesOff(Class class) {
+	for (NSString *name in @[@"_setEnabled:forFeature:", @"_setEnabled:forInternalDebugFeature:", @"_setEnabled:forExperimentalFeature:"]) {
+		SEL selector = NSSelectorFromString(name);
+		Method method = class_getInstanceMethod(class, selector);
+		if (!method) continue;
+
+		void (*original)(id, SEL, BOOL, id) = (void (*)(id, SEL, BOOL, id))method_getImplementation(method);
+		method_setImplementation(method, imp_implementationWithBlock(^(id preferences, BOOL enabled, id<TsumugiFeature> feature) {
+			original(preferences, selector, enabled && !TsumugiMustStayOff([feature key]), feature);
+		}));
+	}
+}
+
+static const struct mach_header_64 *TsumugiHeader(const char *library) {
+	for (uint32_t index = 0; index < _dyld_image_count(); index++) {
+		const char *path = _dyld_get_image_name(index);
+		const char *name = path ? strrchr(path, '/') : NULL;
+		if (name && !strcmp(name + 1, library)) return (const struct mach_header_64 *)_dyld_get_image_header(index);
+	}
+
+	return NULL;
+}
+
+// Apple's WebKit has classes of the same names, so ours are taken from our own image.
+Class TsumugiImageClass(const char *library, const char *name) {
+	const struct mach_header_64 *header = TsumugiHeader(library);
+	if (!header) return Nil;
+
+	for (NSString *segment in @[@"__DATA_CONST", @"__DATA", @"__DATA_DIRTY"]) {
+		unsigned long size = 0;
+		Class *classes = (Class *)(void *)getsectiondata(header, segment.UTF8String, "__objc_classlist", &size);
+
+		for (unsigned long index = 0; classes && index < size / sizeof(Class); index++)
+			if (!strcmp(class_getName(classes[index]), name)) return classes[index];
+	}
+
+	return Nil;
+}
+
+Class TsumugiOwnClass(const char *name) {
+	return TsumugiImageClass("TsumugiWebKit.dylib", name);
+}
+
+void TsumugiPreparePreferences(void) {
+	Class class = TsumugiPreferencesInit ? Nil : TsumugiOwnClass("WKPreferences");
+	if (!class) return;
+
+	Method method = class_getInstanceMethod(class, @selector(init));
+	TsumugiPreferencesInit = (id (*)(id, SEL))method_getImplementation(method);
+	class_replaceMethod(class, @selector(init), (IMP)TsumugiPreferencesStart, method_getTypeEncoding(method));
+	TsumugiKeepFeaturesOff(class);
+}
+
+__attribute__((constructor)) static void TsumugiPreferencesLibraryStart(void) {
+	TsumugiPreparePreferences();
+}
