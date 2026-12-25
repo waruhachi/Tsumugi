@@ -1,0 +1,33 @@
+<!doctype html><meta name="viewport" content="width=device-width"><body style="font:14px -apple-system;margin:16px;background:#fff"><div id="videos"></div><pre id="out" style="white-space:pre-wrap"></pre><script>
+// Feeds a file to a player through MediaSource. It should play, and iPhones say they have no MediaSource.
+const say = line => { out.textContent += line + "\n"; return fetch("/report", { method: "POST", body: line }); };
+const wait = time => new Promise(done => setTimeout(done, time));
+const ranges = times => Array.from({ length: times.length }, (_, index) => `${times.start(index).toFixed(4)}-${times.end(index).toFixed(4)}`).join(",") || "nothing";
+
+async function play(name, type, file) {
+	const video = document.createElement("video");
+	Object.assign(video, { muted: true, playsInline: true, width: 160, disableRemotePlayback: true });
+	videos.append(video);
+	const media = new (window.ManagedMediaSource ?? MediaSource)();
+	video.src = URL.createObjectURL(media);
+	video.onerror = () => say(`${name}: error ${video.error.code} ${video.error.message}`);
+	await new Promise(done => media.onsourceopen = done);
+	const buffer = media.addSourceBuffer(type);
+	const done = new Promise(done => buffer.onupdateend = done);
+	buffer.onerror = () => say(`${name}: buffer error`);
+	buffer.appendBuffer(await (await fetch(file)).arrayBuffer());
+	await done;
+	await say(`${name}: appended, holds ${ranges(buffer.buffered)}, tracks ${buffer.videoTracks?.length} ${buffer.audioTracks?.length}, ready ${video.readyState}`);
+	video.play().then(() => say(`${name}: playing`), error => say(`${name}: ${error}`));
+	await wait(3000);
+	await say(`${name}: at ${video.currentTime.toFixed(1)}, ready ${video.readyState}, holds ${ranges(video.buffered)}, size ${video.videoWidth}x${video.videoHeight}, frames ${video.getVideoPlaybackQuality().totalVideoFrames} dropped ${video.getVideoPlaybackQuality().droppedVideoFrames}`);
+}
+
+(async () => {
+	if (!window.MediaSource && !window.ManagedMediaSource) return say("no MediaSource here");
+	await play("video", 'video/mp4; codecs="avc1.64001e,mp4a.40.2"', "fragmented.mp4").catch(error => say(error));
+	// Below iOS 17 this must be false, or YouTube on iPad waits for sound that never comes.
+	say(`Opus in WebM: ${(window.ManagedMediaSource ?? MediaSource).isTypeSupported('audio/webm; codecs="opus"')}`);
+	say("finished");
+})();
+</script>

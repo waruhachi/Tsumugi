@@ -156,6 +156,9 @@ void TsumugiAddMissingMethods(void) {
 	TsumugiAddMethod(traits, @"setInlinePredictionType:", "v@:q", integerSetter);
 	TsumugiAddMethod(traits, @"inlinePredictionType", "q@:", ^NSInteger(id object) { return 0; });
 
+	// WebKit only shows a video that a page feeds in pieces if this exists. Without a frame, copying such a video to a canvas gives nothing.
+	TsumugiAddMethod(objc_getClass("AVSampleBufferDisplayLayer"), @"copyDisplayedPixelBuffer", "^{__CVBuffer=}@:", ^CVPixelBufferRef(id object) { return NULL; });
+
 	TsumugiAddMethod(NSURLRequest.class, @"_useEnhancedPrivacyMode", "B@:", ^BOOL(id object) { return NO; });
 	TsumugiAddMethod(NSMutableURLRequest.class, @"_setUseEnhancedPrivacyMode:", "v@:B", flagSetter);
 

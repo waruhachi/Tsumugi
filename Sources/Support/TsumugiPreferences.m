@@ -24,6 +24,10 @@ static NSString *const TsumugiNewPasskeys = @"WebAuthenticationASEnabled";
 static NSString *const TsumugiOffscreenCanvas = @"OffscreenCanvasEnabled";
 static NSString *const TsumugiOffscreenCanvasInWorkers = @"OffscreenCanvasInWorkersEnabled";
 
+// This WebKit describes WebM sound in a way iOS only reads from version 17. YouTube on iPad picks Opus when it can, and then never starts.
+static NSString *const TsumugiOpus = @"OpusDecoderEnabled";
+static NSString *const TsumugiVorbis = @"VorbisDecoderEnabled";
+
 static NSString *const TsumugiWebGL = @"WebGLEnabled";
 static NSString *const TsumugiCalls = @"PeerConnectionEnabled";
 
@@ -39,6 +43,10 @@ static BOOL TsumugiMustStayOff(NSString *key) {
 	BOOL passkeys = NO;
 	if (@available(iOS 15, *)) passkeys = YES;
 	if (!passkeys && [key isEqualToString:TsumugiPasskeys]) return YES;
+
+	BOOL sound = NO;
+	if (@available(iOS 17, *)) sound = YES;
+	if (!sound && [@[TsumugiOpus, TsumugiVorbis] containsObject:key]) return YES;
 
 	if (!TsumugiUsesGPUProcess() && ([key containsString:@"GPUProcess"] || [key isEqualToString:TsumugiBlockLayerRehosting])) return YES;
 
@@ -60,7 +68,7 @@ static void TsumugiTurnFeaturesOff(id<TsumugiPreferences> preferences) {
 	if (!setValue || !createString || !release) return;
 
 	// ManagedMediaSourceEnabled: iPhones got it in iOS 17, and it accepts no format on iOS 16. Sites that find it stop using what works.
-	for (NSString *key in @[TsumugiWebGL, TsumugiCalls, @"ManagedMediaSourceEnabled", TsumugiBlockLayerRehosting, TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiPasskeys, TsumugiNewPasskeys, @"UseGPUProcessForMediaEnabled", @"WebRTCPlatformCodecsInGPUProcessEnabled", @"UseGPUProcessForDisplayCapture", @"CaptureVideoInGPUProcessEnabled", @"CaptureAudioInGPUProcessEnabled"]) {
+	for (NSString *key in @[TsumugiWebGL, TsumugiCalls, @"ManagedMediaSourceEnabled", TsumugiBlockLayerRehosting, TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiPasskeys, TsumugiNewPasskeys, TsumugiOpus, TsumugiVorbis, @"UseGPUProcessForMediaEnabled", @"WebRTCPlatformCodecsInGPUProcessEnabled", @"UseGPUProcessForDisplayCapture", @"CaptureVideoInGPUProcessEnabled", @"CaptureAudioInGPUProcessEnabled"]) {
 		if (!TsumugiMustStayOff(key)) continue;
 
 		void *string = createString((__bridge CFStringRef)key);
