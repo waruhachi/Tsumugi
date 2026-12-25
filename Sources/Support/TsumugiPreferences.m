@@ -24,7 +24,17 @@ static NSString *const TsumugiNewPasskeys = @"WebAuthenticationASEnabled";
 static NSString *const TsumugiOffscreenCanvas = @"OffscreenCanvasEnabled";
 static NSString *const TsumugiOffscreenCanvasInWorkers = @"OffscreenCanvasInWorkersEnabled";
 
+static NSString *const TsumugiWebGL = @"WebGLEnabled";
+static NSString *const TsumugiCalls = @"PeerConnectionEnabled";
+
+static BOOL TsumugiUserTurnedOff(NSString *key) {
+	NSString *setting = @{TsumugiWebGL: TSUMUGI_SETTING_WEBGL, TsumugiCalls: TSUMUGI_SETTING_CALLS}[key];
+	return setting && !TsumugiSettingIsOn(TsumugiCurrentSettings(), setting, YES);
+}
+
 static BOOL TsumugiMustStayOff(NSString *key) {
+	if (TsumugiUserTurnedOff(key)) return YES;
+
 	// The sheet that asks for a passkey takes none of our questions before iOS 15.
 	BOOL passkeys = NO;
 	if (@available(iOS 15, *)) passkeys = YES;
@@ -33,12 +43,6 @@ static BOOL TsumugiMustStayOff(NSString *key) {
 	if (!TsumugiUsesGPUProcess() && ([key containsString:@"GPUProcess"] || [key isEqualToString:TsumugiBlockLayerRehosting])) return YES;
 
 	return [@[@"ManagedMediaSourceEnabled", TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiNewPasskeys] containsObject:key];
-}
-
-static void TsumugiApplySettings(id<TsumugiPreferences> preferences) {
-	NSDictionary<NSString *, id> *settings = TsumugiCurrentSettings();
-	if (!TsumugiSettingIsOn(settings, TSUMUGI_SETTING_WEBGL, YES)) [preferences _setWebGLEnabled:NO];
-	if (!TsumugiSettingIsOn(settings, TSUMUGI_SETTING_CALLS, YES)) [preferences _setPeerConnectionEnabled:NO];
 }
 
 static void TsumugiTurnFeaturesOff(id<TsumugiPreferences> preferences) {
@@ -56,7 +60,7 @@ static void TsumugiTurnFeaturesOff(id<TsumugiPreferences> preferences) {
 	if (!setValue || !createString || !release) return;
 
 	// ManagedMediaSourceEnabled: iPhones got it in iOS 17, and it accepts no format on iOS 16. Sites that find it stop using what works.
-	for (NSString *key in @[@"ManagedMediaSourceEnabled", TsumugiBlockLayerRehosting, TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiPasskeys, TsumugiNewPasskeys, @"UseGPUProcessForMediaEnabled", @"WebRTCPlatformCodecsInGPUProcessEnabled", @"UseGPUProcessForDisplayCapture", @"CaptureVideoInGPUProcessEnabled", @"CaptureAudioInGPUProcessEnabled"]) {
+	for (NSString *key in @[TsumugiWebGL, TsumugiCalls, @"ManagedMediaSourceEnabled", TsumugiBlockLayerRehosting, TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiPasskeys, TsumugiNewPasskeys, @"UseGPUProcessForMediaEnabled", @"WebRTCPlatformCodecsInGPUProcessEnabled", @"UseGPUProcessForDisplayCapture", @"CaptureVideoInGPUProcessEnabled", @"CaptureAudioInGPUProcessEnabled"]) {
 		if (!TsumugiMustStayOff(key)) continue;
 
 		void *string = createString((__bridge CFStringRef)key);
@@ -70,7 +74,6 @@ static id TsumugiPreferencesStart(id preferences, SEL selector) {
 	if (!preferences) return nil;
 
 	TsumugiTurnFeaturesOff(preferences);
-	TsumugiApplySettings(preferences);
 
 	return preferences;
 }
@@ -87,6 +90,15 @@ static void TsumugiKeepFeaturesOff(Class class) {
 			original(preferences, selector, enabled && !TsumugiMustStayOff([feature key]), feature);
 		}));
 	}
+
+	SEL selector = @selector(_setWebGLEnabled:);
+	Method method = class_getInstanceMethod(class, selector);
+	if (!method) return;
+
+	void (*original)(id, SEL, BOOL) = (void (*)(id, SEL, BOOL))method_getImplementation(method);
+	method_setImplementation(method, imp_implementationWithBlock(^(id preferences, BOOL enabled) {
+		original(preferences, selector, enabled && !TsumugiUserTurnedOff(TsumugiWebGL));
+	}));
 }
 
 static const struct mach_header_64 *TsumugiHeader(const char *library) {
