@@ -1,0 +1,9 @@
+Package: moe.waru.tsumugi
+Name: Tsumugi
+Version: 0.0.4
+Architecture: iphoneos-arm
+Description: The WebKit from iOS 17.7 for Safari and the web views in your apps, on iOS 14 to 17.6.
+Maintainer: waru
+Author: waru
+Section: Tweaks
+Depends: mobilesubstrate, preferenceloader, firmware (>= 14.0), firmware (<< 17.7)

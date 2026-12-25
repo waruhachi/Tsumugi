@@ -1,0 +1,13 @@
+#!/bin/sh
+case "$1" in
+	remove|purge)
+		for root in "" /var/jb; do
+			rm -f "$root/usr/lib/tsumugi/Settings.plist" "$root/usr/lib/tsumugi/Blocked"
+			rmdir "$root/usr/lib/tsumugi" 2>/dev/null
+		done
+		;;
+esac
+
+# Safari and its in-app sheet stay open in the background, so they are closed to pick up the change.
+killall -9 MobileSafari SafariViewService 2>/dev/null
+exit 0
