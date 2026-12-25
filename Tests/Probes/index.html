@@ -1,0 +1,91 @@
+<!doctype html><meta name="viewport" content="width=device-width"><body style="font:12px -apple-system;margin:16px"><pre id="out" style="white-space:pre-wrap"></pre><script>
+// Tries one browser feature after another, so a crash or a wrong answer can be tied to the feature that caused it.
+const wait = time => new Promise(done => setTimeout(done, time));
+const video = { type: "file", video: { contentType: 'video/mp4; codecs="avc1.64001e"', width: 640, height: 360, bitrate: 1e6, framerate: 30 } };
+const gl = type => { const context = document.createElement("canvas").getContext(type); const info = context?.getExtension("WEBGL_debug_renderer_info"); return context && [context.getParameter(info ? info.UNMASKED_VENDOR_WEBGL : context.VENDOR), context.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : context.RENDERER), context.getParameter(context.VERSION), context.getParameter(context.MAX_TEXTURE_SIZE), context.getSupportedExtensions().length].join(" | "); };
+const probes = {
+    navigator: () => [navigator.platform, navigator.vendor, navigator.hardwareConcurrency, navigator.maxTouchPoints, navigator.language, navigator.webdriver, navigator.pdfViewerEnabled, navigator.plugins.length, navigator.cookieEnabled].join(" "),
+    agentData: () => typeof navigator.userAgentData,
+    webgl: () => gl("webgl"),
+    webgl2: () => gl("webgl2"),
+    gpu: async () => navigator.gpu ? String(await navigator.gpu.requestAdapter()) : "none",
+    canPlay: () => ['video/mp4; codecs="avc1.42E01E"', 'video/mp4; codecs="hvc1.1.6.L93.B0"', 'video/webm; codecs="vp9"', 'video/mp4; codecs="av01.0.01M.08"', "audio/mpeg", "audio/ogg", "application/vnd.apple.mpegurl"].map(type => document.createElement("video").canPlayType(type) || "no").join(" "),
+    mediaSource: () => typeof MediaSource + " " + typeof ManagedMediaSource,
+    decodingInfo: async () => JSON.stringify(await navigator.mediaCapabilities.decodingInfo(video)),
+    encodingInfo: async () => JSON.stringify(await navigator.mediaCapabilities.encodingInfo({ ...video, type: "record" })),
+    recorder: () => typeof MediaRecorder + " " + MediaRecorder.isTypeSupported("video/mp4"),
+    keySystem: async () => (await navigator.requestMediaKeySystemAccess("com.apple.fps", [{ initDataTypes: ["cenc"], videoCapabilities: [{ contentType: 'video/mp4; codecs="avc1.42E01E"', robustness: "" }] }])).keySystem,
+    oldKeys: () => typeof WebKitMediaKeys + " " + WebKitMediaKeys.isTypeSupported("com.apple.fps.1_0", "video/mp4"),
+    devices: async () => (await navigator.mediaDevices.enumerateDevices()).map(device => device.kind).join(" "),
+    rtcCodecs: () => RTCRtpSender.getCapabilities("video").codecs.length + " " + RTCRtpReceiver.getCapabilities("video").codecs.length,
+    rtc: async () => { const peer = new RTCPeerConnection(); peer.createDataChannel("a"); peer.addTransceiver("video"); const offer = await peer.createOffer(); await peer.setLocalDescription(offer); await wait(300); peer.close(); return offer.sdp.length; },
+    audio: async () => { const context = new OfflineAudioContext(1, 5000, 44100), sound = context.createOscillator(), squeeze = context.createDynamicsCompressor(); sound.type = "triangle"; sound.connect(squeeze); squeeze.connect(context.destination); sound.start(); return (await context.startRendering()).getChannelData(0).slice(4500).reduce((sum, value) => sum + Math.abs(value), 0); },
+    audioLive: async () => { const context = new AudioContext(); await wait(200); const state = [context.state, context.sampleRate, context.baseLatency, context.destination.maxChannelCount].join(" "); context.close(); return state; },
+    voices: () => speechSynthesis.getVoices().length,
+    speech: () => typeof webkitSpeechRecognition + (window.webkitSpeechRecognition ? " " + !!new webkitSpeechRecognition() : ""),
+    offscreen: () => { const context = new OffscreenCanvas(64, 64).getContext("2d"); context.fillRect(0, 0, 9, 9); return context.getImageData(1, 1, 1, 1).data.join(); },
+    offscreenGL: () => String(new OffscreenCanvas(64, 64).getContext("webgl")),
+    worker: () => new Promise(done => { const worker = new Worker(URL.createObjectURL(new Blob(["const c = self.OffscreenCanvas && new OffscreenCanvas(9, 9).getContext('webgl'); postMessage(String(c) + ' ' + navigator.platform + ' ' + navigator.hardwareConcurrency + ' ' + navigator.userAgent)"]))); worker.onmessage = event => done(event.data); worker.onerror = event => done("error " + event.message); }),
+    canvasText: async () => { const canvas = document.createElement("canvas"), context = canvas.getContext("2d"); context.font = "18px Arial"; context.fillStyle = "#069"; context.fillText("Cwm fjord \u{1F603}", 4, 20); context.globalCompositeOperation = "multiply"; context.arc(50, 50, 40, 0, 7); context.fill(); const bytes = new TextEncoder().encode(canvas.toDataURL()); return bytes.length + " " + [...new Uint8Array(await crypto.subtle?.digest("SHA-1", bytes) ?? [])].slice(0, 4).join("."); },
+    bitmap: async () => { const image = await createImageBitmap(new ImageData(8, 8)); return image.width; },
+    permissions: async () => (await Promise.all(["notifications", "geolocation", "camera", "microphone"].map(name => navigator.permissions.query({ name }).then(result => result.state, error => error.name)))).join(" "),
+    storage: async () => JSON.stringify(await navigator.storage.estimate()) + " " + await navigator.storage.persisted(),
+    trustToken: async () => typeof document.hasPrivateToken + " " + ("privateToken" in Request.prototype),
+    credentials: async () => typeof PublicKeyCredential + " " + await PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable(),
+    share: () => typeof navigator.share + " " + navigator.canShare?.({ url: "https://example.com" }),
+    pay: () => typeof ApplePaySession + " " + ApplePaySession.canMakePayments(),
+    pip: () => [document.pictureInPictureEnabled, document.fullscreenEnabled, screen.width, screen.height, screen.colorDepth, devicePixelRatio, screen.orientation?.type].join(" "),
+    matches: () => ["(prefers-color-scheme: dark)", "(color-gamut: p3)", "(dynamic-range: high)", "(hover: none)", "(pointer: coarse)", "(display-mode: browser)"].map(query => +matchMedia(query).matches).join(""),
+    errors: () => { try { null.a; } catch (error) { return error.message + " " + error.stack.length; } },
+    barcode: async () => typeof BarcodeDetector + (window.BarcodeDetector ? " " + (await BarcodeDetector.getSupportedFormats()).length : ""),
+    gamepads: () => navigator.getGamepads().length,
+    rtcVideo: async () => {
+        const canvas = Object.assign(document.createElement("canvas"), { width: 320, height: 240 }), context = canvas.getContext("2d");
+        const paint = setInterval(() => { context.fillStyle = `hsl(${Date.now() / 10 % 360} 90% 50%)`; context.fillRect(0, 0, 320, 240); }, 40);
+        const here = new RTCPeerConnection(), there = new RTCPeerConnection();
+        here.onicecandidate = event => there.addIceCandidate(event.candidate); there.onicecandidate = event => here.addIceCandidate(event.candidate);
+        const view = Object.assign(document.createElement("video"), { muted: true, playsInline: true, autoplay: true, width: 120 }); document.body.append(view);
+        there.ontrack = event => { view.srcObject = event.streams[0]; view.play().catch(() => {}); };
+        const stream = canvas.captureStream(25); here.addTrack(stream.getVideoTracks()[0], stream);
+        await here.setLocalDescription(); await there.setRemoteDescription(here.localDescription); await there.setLocalDescription(); await here.setRemoteDescription(there.localDescription);
+        await wait(2500); clearInterval(paint);
+        const inbound = [...(await there.getStats()).values()].find(item => item.type === "inbound-rtp");
+        const states = [here.connectionState, here.iceConnectionState, there.connectionState, (await here.getStats()).size];
+        const sent = [...(await here.getStats()).values()].filter(item => item.type === "outbound-rtp" || item.type === "local-candidate").map(item => item.framesEncoded ?? item.address ?? item.candidateType);
+        const kinds = [here, there].map(async peer => [...(await peer.getStats()).values()].filter(item => /outbound-rtp|inbound-rtp|codec/.test(item.type)).map(item => [item.type, item.mimeType, item.sdpFmtpLine, item.packetsSent, item.packetsReceived, item.framesSent, item.bytesSent, item.encoderImplementation, item.qualityLimitationReason, item.pliCount].filter(value => value !== undefined).join(":")).join(" "));
+        states.push(...await Promise.all(kinds));
+        here.close(); there.close();
+        return [states, sent, inbound?.framesReceived, inbound?.framesDecoded, view.videoWidth, view.currentTime > 0, inbound?.framesDecoded > 10, inbound?.decoderImplementation].join(" ");
+    },
+    recording: async () => {
+        const canvas = document.createElement("canvas"), context = canvas.getContext("2d"), recorder = new MediaRecorder(canvas.captureStream(25)), parts = [];
+        const paint = setInterval(() => context.fillRect(Math.random() * 200, 5, 9, 9), 40);
+        recorder.ondataavailable = event => parts.push(event.data); const stopped = new Promise(done => recorder.onstop = done);
+        recorder.start(); await wait(1200); recorder.stop(); await stopped; clearInterval(paint);
+        return recorder.mimeType + " " + (new Blob(parts).size > 1000);
+    },
+    codecs: async () => {
+        if (!window.VideoEncoder) return "none";
+        const settings = { codec: "avc1.42001e", width: 320, height: 240 }; let chunks = 0, frames = 0, failure = "";
+        const decoder = new VideoDecoder({ output: frame => { frames++; frame.close(); }, error: error => failure += "decoder " + error }); decoder.configure({ codec: settings.codec });
+        const encoder = new VideoEncoder({ output: (chunk, extra) => { chunks++; if (extra?.decoderConfig) decoder.configure(extra.decoderConfig); decoder.decode(chunk); }, error: error => failure += "encoder " + error }); encoder.configure(settings);
+        const canvas = Object.assign(document.createElement("canvas"), { width: 320, height: 240 }); canvas.getContext("2d").fillRect(0, 0, 99, 99);
+        for (let index = 0; index < 5; index++) { const frame = new VideoFrame(canvas, { timestamp: index * 40000 }); encoder.encode(frame, { keyFrame: !index }); frame.close(); }
+        await encoder.flush(); await decoder.flush();
+        return [chunks, frames, failure].join(" ");
+    },
+    globals: () => Object.getOwnPropertyNames(window).length + " " + Object.getOwnPropertyNames(Navigator.prototype).length,
+};
+function say(line) { out.textContent += line + "\n"; return fetch("/report", { method: "POST", body: line }); }
+(async () => {
+    const wanted = location.search.length > 1 ? location.search.slice(1).split(",") : Object.keys(probes);
+    for (const [name, probe] of Object.entries(probes).filter(([name]) => wanted.includes(name))) {
+        const start = Date.now();
+        let answer;
+        try { answer = await Promise.race([Promise.resolve().then(probe), wait(8000).then(() => "NO ANSWER")]); } catch (error) { answer = "threw " + error; }
+        await say(`${new Date(start).toISOString().slice(11, 23)} ${name} (${Date.now() - start} ms): ${answer}`);
+        await wait(250);
+    }
+    say("finished");
+})();
+</script>

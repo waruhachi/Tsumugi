@@ -1,0 +1,45 @@
+<!doctype html><meta name="viewport" content="width=device-width"><body style="font:15px -apple-system;padding:20px"><pre id="out" style="white-space:pre-wrap"></pre><script>
+function say(name, value) { const line = name + ": " + value; out.textContent += line + "\n"; return fetch("/report", { method: "POST", body: line }); }
+function check(name, work) { try { say(name, work()); } catch (error) { say(name, "threw " + error); } }
+
+say("agent", navigator.userAgent);
+check("newer than iOS 16", () => typeof Set.prototype.union + " " + typeof Promise.withResolvers);
+check("WebAssembly", () => typeof WebAssembly);
+check("OffscreenCanvas", () => typeof OffscreenCanvas);
+
+check("WebGL uploads", () => {
+	const gl = document.createElement("canvas").getContext("webgl2");
+	const pixels = new Uint8Array(4 * 4 * 4 * 2).map((_, index) => index);
+	const read = () => { const frame = gl.createFramebuffer(), got = new Uint8Array(64); gl.bindFramebuffer(gl.FRAMEBUFFER, frame); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, flat, 0); gl.readPixels(0, 0, 4, 4, gl.RGBA, gl.UNSIGNED_BYTE, got); return got.every((value, index) => value == index); };
+
+	const flat = gl.createTexture();
+	gl.bindTexture(gl.TEXTURE_2D, flat);
+	gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, 1);
+	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 4, 4, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels.subarray(0, 64));
+	const right = read(), kept = gl.getParameter(gl.UNPACK_IMAGE_HEIGHT), error = gl.getError();
+
+	gl.bindTexture(gl.TEXTURE_3D, gl.createTexture());
+	gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA, 4, 4, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+	const overlapping = gl.getError();
+	gl.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, 0);
+	gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA, 4, 4, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+	return `flat ${right} kept ${kept} error ${error}, overlapping refused ${overlapping == gl.INVALID_VALUE} (${overlapping}), layers error ${gl.getError()}`;
+});
+
+check("loop ms", () => { const start = performance.now(); let sum = 0; for (let i = 0; i < 3e7; i++) sum = (sum + i * 7) | 0; return Math.round(performance.now() - start); });
+
+(async () => {
+	const read = new Blob(["stream"]).stream().pipeThrough(new TransformStream()).getReader();
+	say("TransformStream", new TextDecoder().decode((await read.read()).value));
+
+	// The kind of request that closed Uber. It shows nothing and is cancelled.
+	try {
+		say("passkey authenticator", await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());
+		say("passkey suggestions", await PublicKeyCredential.isConditionalMediationAvailable());
+		const stop = new AbortController();
+		setTimeout(() => stop.abort(), 2500);
+		await navigator.credentials.get({ mediation: "conditional", signal: stop.signal, publicKey: { challenge: new Uint8Array(32), rpId: "localhost", allowCredentials: [] } });
+	} catch (error) { say("passkey request", "ended with " + error.name); }
+	say("done", "yes");
+})();
+</script>

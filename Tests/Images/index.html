@@ -1,0 +1,68 @@
+<!doctype html><meta name="viewport" content="width=device-width"><body style="font:15px -apple-system;padding:20px"><pre id="out" style="white-space:pre-wrap"></pre><script>
+const say = line => { out.textContent += line + "\n"; return fetch("/report", { method: "POST", body: line }); };
+const wait = time => new Promise(done => setTimeout(done, time));
+
+// Colours of a picture drawn into a 4 by 4 grid, so a black or empty one stands out.
+function colours(source, width, height) {
+	const canvas = Object.assign(document.createElement("canvas"), { width, height }), context = canvas.getContext("2d");
+	context.drawImage(source, 0, 0, width, height);
+	const small = Object.assign(document.createElement("canvas"), { width: 4, height: 4 }), grid = small.getContext("2d");
+	grid.drawImage(canvas, 0, 0, 4, 4);
+	return [...grid.getImageData(0, 0, 4, 4).data];
+}
+
+async function load(name) {
+	const image = new Image();
+	image.src = name + "?" + Math.random();
+	image.style.width = "150px";
+	document.body.append(image);
+	await image.decode();
+	return image;
+}
+
+async function picture(name, right) {
+	try {
+		const image = await load(name), whole = colours(image, image.naturalWidth, image.naturalHeight), thumbnail = colours(image, 160, 100);
+		const expected = await load(right);
+		const off = got => Math.max(...got.map((value, index) => Math.abs(value - wanted[index]))), wanted = colours(expected, expected.naturalWidth, expected.naturalHeight);
+		await say(`${name} ${image.naturalWidth}x${image.naturalHeight}: furthest colour off by ${off(whole)}, small ${off(thumbnail)}, first ${whole.slice(0, 4)}`);
+	} catch (error) { await say(`${name}: ${error}`); }
+}
+
+async function call(mime) {
+	const canvas = Object.assign(document.createElement("canvas"), { width: 320, height: 240 }), context = canvas.getContext("2d");
+	const paint = setInterval(() => { context.fillStyle = "rgb(200 40 40)"; context.fillRect(0, 0, 320, 240); context.fillStyle = "white"; context.fillRect(Math.random() * 300, 200, 20, 20); }, 40);
+	const from = new RTCPeerConnection(), to = new RTCPeerConnection(), video = Object.assign(document.createElement("video"), { muted: true, playsInline: true, width: 150 });
+	from.onicecandidate = event => to.addIceCandidate(event.candidate);
+	to.onicecandidate = event => from.addIceCandidate(event.candidate);
+	to.ontrack = event => { video.srcObject = event.streams[0]; document.body.append(video); video.play(); };
+
+	const stream = canvas.captureStream(25), sender = from.addTransceiver(stream.getVideoTracks()[0], { streams: [stream] });
+	sender.setCodecPreferences(RTCRtpSender.getCapabilities("video").codecs.filter(codec => codec.mimeType == mime));
+	await from.setLocalDescription(); await to.setRemoteDescription(from.localDescription);
+	await to.setLocalDescription(); await from.setRemoteDescription(to.localDescription);
+	await wait(3000);
+
+	const received = [...(await to.getStats()).values()].find(entry => entry.type == "inbound-rtp");
+	const used = [...(await to.getStats()).values()].find(entry => entry.type == "codec")?.mimeType;
+	await say(`call ${mime}, used ${used}: decoded ${received?.framesDecoded} of ${received?.framesReceived}, colour ${colours(video, 320, 240).slice(0, 4)}`);
+	clearInterval(paint); from.close(); to.close();
+}
+
+(async () => {
+	// Open the page with ?callfirst to have an H.264 call before the pictures.
+	const first = location.search.includes("callfirst");
+	if (first) await call("video/H264").catch(error => say("first call: " + error));
+	await picture("small.png", "small.png");
+	await picture("plain420.avif", "small.png");
+	await picture("small.heic", "small.png");
+	if (!first) for (const mime of ["video/H264", "video/VP8"]) await call(mime).catch(error => say(`call ${mime}: ${error}`));
+
+	for (const name of ["test.mp4", "test.m3u8"]) {
+		const film = Object.assign(document.createElement("video"), { muted: true, playsInline: true, src: name, width: 150 });
+		document.body.append(film);
+		await film.play().then(() => wait(1200)).then(() => say(`${name} at ${film.currentTime.toFixed(1)}, colour ${colours(film, 160, 100).slice(0, 4)}`)).catch(error => say(`${name}: ${error}`));
+	}
+	await say("finished");
+})();
+</script>

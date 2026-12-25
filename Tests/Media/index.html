@@ -1,0 +1,71 @@
+<!doctype html><meta name="viewport" content="width=device-width"><body style="font:14px -apple-system;margin:16px">
+<style>video { width: 48%; background: #ccc }</style>
+<div><video id="file" muted playsinline loop src="test.mp4"></video> <video id="stream" muted playsinline src="test.m3u8"></video></div>
+<div><video id="source" muted playsinline></video> <canvas id="copy" width="160" height="90"></canvas></div>
+<button id="sound">Play with sound</button><pre id="out"></pre><script>
+function say(line) { out.textContent += line + "\n"; fetch("/report", { method: "POST", body: line }); }
+for (const video of document.querySelectorAll("video")) {
+    video.onerror = () => say(`${video.id} error ${video.error.code} ${video.error.message}`);
+    video.onplaying = () => say(`${video.id} playing ${video.videoWidth}x${video.videoHeight}`);
+}
+file.play().catch(error => say("file " + error));
+stream.play().catch(error => say("stream " + error));
+say(`MediaSource ${typeof MediaSource}, ManagedMediaSource ${typeof ManagedMediaSource}, WebCodecs ${typeof VideoDecoder}, RTC ${typeof RTCPeerConnection}`);
+const Media = window.ManagedMediaSource ?? window.MediaSource;
+if (Media) {
+    const media = new Media();
+    source.disableRemotePlayback = true;
+    source.src = URL.createObjectURL(media);
+    media.onsourceopen = async () => {
+        try {
+            const buffer = media.addSourceBuffer('video/mp4; codecs="avc1.64001e,mp4a.40.2"');
+            buffer.onupdateend = () => source.play().catch(error => say("source " + error));
+            buffer.appendBuffer(await (await fetch("fragmented.mp4")).arrayBuffer());
+        } catch (error) { say("source " + error); }
+    };
+}
+sound.onclick = async () => {
+    file.muted = false;
+    await file.play().catch(error => say("sound " + error));
+    const context = new AudioContext(), analyser = context.createAnalyser(), oscillator = context.createOscillator();
+    oscillator.connect(analyser); analyser.connect(context.destination); oscillator.start();
+    setTimeout(() => {
+        const samples = new Uint8Array(analyser.fftSize); analyser.getByteTimeDomainData(samples); oscillator.stop();
+        say(`web audio ${context.state}, loudest ${Math.max(...samples)}`);
+    }, 1000);
+};
+async function codecs() {
+    if (!window.VideoEncoder) return say("WebCodecs none");
+    let chunks = 0, frames = 0;
+    const decoder = new VideoDecoder({ output(frame) { frames++; frame.close(); }, error(error) { say("decoder " + error); } });
+    const encoder = new VideoEncoder({
+        output(chunk, meta) { chunks++; if (meta?.decoderConfig) decoder.configure(meta.decoderConfig); decoder.decode(chunk); },
+        error(error) { say("encoder " + error); }
+    });
+    for (const codec of ["vp8", "avc1.42001e"]) {
+        chunks = frames = 0;
+        const config = { codec, width: 160, height: 96, avc: codec[0] === "a" ? { format: "avc" } : undefined };
+        say(`WebCodecs ${codec} supported ${(await VideoEncoder.isConfigSupported(config)).supported}`);
+        encoder.configure(config);
+        for (let index = 0; index < 5; index++) { const frame = new VideoFrame(new Uint8Array(160 * 96 * 4), { format: "RGBA", codedWidth: 160, codedHeight: 96, timestamp: index * 33000 }); encoder.encode(frame, { keyFrame: !index }); frame.close(); }
+        await encoder.flush(); await decoder.flush();
+        say(`WebCodecs ${codec}: ${chunks} encoded, ${frames} decoded`);
+    }
+}
+codecs().catch(error => say("WebCodecs " + error));
+setTimeout(() => {
+    for (const video of document.querySelectorAll("video")) say(`${video.id} at ${video.currentTime.toFixed(1)} s, paused ${video.paused}, ready ${video.readyState}`);
+    const context = copy.getContext("2d");
+    let tries = 0;
+    const timer = setInterval(async () => {
+        context.drawImage(file, 0, 0, 160, 90);
+        let bitmap = "none";
+        try { const image = await createImageBitmap(file); bitmap = image.width; } catch (error) { bitmap = error; }
+        say(`frame ${++tries}: canvas ${[...context.getImageData(20, 40, 1, 1).data]}, bitmap ${bitmap}`);
+        if (tries === 4) clearInterval(timer);
+    }, 400);
+    if (Media) for (const type of ["video/mp4", 'video/mp4; codecs="avc1.42E01E"', 'video/mp4; codecs="avc1.64001e"', 'audio/mp4; codecs="mp4a.40.2"', 'video/mp4; codecs="hvc1.1.6.L93.B0"', 'video/webm; codecs="vp9"', "video/mp2t"])
+        say(`${type}: source ${Media.isTypeSupported(type)}, file "${file.canPlayType(type)}"`);
+    say(`sound decoded ${file.webkitAudioDecodedByteCount}`);
+}, 7000);
+</script>

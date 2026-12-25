@@ -1,0 +1,26 @@
+<!doctype html><meta name="viewport" content="width=device-width"><body id="main" style="font:16px -apple-system;padding:60px 20px">
+<h1>Tsumugi test</h1><p><input id="field" placeholder="Type here" oninput="say('typed', value)"> <button onclick="say('button', 'tapped')">Press me</button></p><pre id="out"></pre><script>
+function say(name, value) { out.textContent += name + ": " + value + "\n"; const line = name + ": " + value; window.webkit?.messageHandlers?.report ? webkit.messageHandlers.report.postMessage(line) : fetch("/report", { method: "POST", body: line }); }
+function check(name, code) { try { say(name, (0, eval)(code)); } catch (error) { say(name, error); } }
+</script><script>
+say("agent", navigator.userAgent);
+check("kept from an earlier run", "`cookie ${document.cookie || 'none'}, storage ${localStorage.run || 'none'}`");
+document.cookie = `run=${Date.now()}; max-age=86400; path=/; secure`;
+localStorage.run = Date.now();
+check("class static block (16.4)", "class A { static { this.x = 1 } } A.x === 1");
+check("regexp lookbehind (16.4)", "/(?<=a)b/.test('ab')");
+check("Set.prototype.union (17)", "typeof Set.prototype.union");
+check("URL.canParse (17)", "typeof URL.canParse");
+check("Promise.withResolvers (17.4)", "typeof Promise.withResolvers");
+check("popover (17)", "'popover' in HTMLElement.prototype");
+check("CSS nesting (16.5)", "CSS.supports('selector(&)')");
+check("wasm", "typeof WebAssembly");
+check("canvas pixels", "(() => { const c = document.createElement('canvas'); c.width = c.height = 1000; const g = c.getContext('2d'); g.fillStyle = 'rgb(1,2,3)'; g.fillRect(0, 0, 1000, 1000); return [...g.getImageData(5, 5, 1, 1).data].join() })()");
+check("webgl pixels", "(() => { const g = document.createElement('canvas').getContext('webgl2'); g.clearColor(1, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); const p = new Uint8Array(4); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, p); return [...p].join() + ' ' + g.getParameter(g.VERSION) })()");
+check("webgl triangle", "(() => { const g = document.createElement('canvas').getContext('webgl2'), s = (t, c) => { const x = g.createShader(t); g.shaderSource(x, c); g.compileShader(x); return x }, p = g.createProgram(); g.attachShader(p, s(g.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0, 1); }')); g.attachShader(p, s(g.FRAGMENT_SHADER, 'void main() { gl_FragColor = vec4(0, 1, 0, 1); }')); g.linkProgram(p); g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(0, 2, g.FLOAT, false, 0, 0); g.drawArrays(g.TRIANGLES, 0, 3); const q = new Uint8Array(4); g.readPixels(5, 5, 1, 1, g.RGBA, g.UNSIGNED_BYTE, q); return [...q].join() + ' error ' + g.getError() + ' ' + g.getProgramInfoLog(p) })()");
+check("webgl", "!!document.createElement('canvas').getContext('webgl2')");
+const start = performance.now(); let sum = 0;
+for (let i = 0; i < 3e8; i++) sum = (sum + i * 7) | 0;
+say("300M loop ms", Math.round(performance.now() - start));
+</script>
+<iframe hidden srcdoc="<body id=outer><iframe srcdoc='<body id=inner>'></iframe>"></iframe>
