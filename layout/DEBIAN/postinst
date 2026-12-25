@@ -7,7 +7,8 @@ for root in "" /var/jb; do
 	blocked="$root/usr/lib/tsumugi/Blocked"
 	rm -f "$blocked"
 
-	if ! "$check" 2>/dev/null; then
+	system=$(dpkg-query -W -f '${Version}' firmware 2>/dev/null)
+	if dpkg --compare-versions "$system" ge 17 && ! "$check" 2>/dev/null; then
 		: > "$blocked"
 		echo "This jailbreak doesn't let tweaks change the part of WebKit that draws pages on iOS 17, so Tsumugi stays off."
 	fi

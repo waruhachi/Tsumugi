@@ -6,7 +6,8 @@ BOOL TsumugiIsNeeded(void) {
 }
 
 BOOL TsumugiIsBlocked(void) {
-	return !access([TsumugiSettingsFolder() stringByAppendingPathComponent:@"Blocked"].fileSystemRepresentation, F_OK);
+	if (@available(iOS 17, *)) return !access([TsumugiSettingsFolder() stringByAppendingPathComponent:@"Blocked"].fileSystemRepresentation, F_OK);
+	return NO;
 }
 
 NSString *TsumugiSettingsFolder(void) {

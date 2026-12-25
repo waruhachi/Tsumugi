@@ -14,6 +14,7 @@ trap 'kill $server $tunnel 2>/dev/null' EXIT
 sleep 1.5
 
 ssh "$host" "ADDRESS='http://localhost:$PORT/?$query' SECONDS_OPEN=$seconds bash -s" <<'DEVICE'
+PATH=$PATH:/usr/local/bin
 root=
 [ -d /rootfs/var ] && root=/rootfs
 crashes=$root/var/mobile/Library/Logs/CrashReporter
