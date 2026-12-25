@@ -10,7 +10,7 @@ Tsumugi gives Safari and the web views in your apps the WebKit from iOS 17.7, on
 | Rootless | `iphoneos-arm64` |
 | RootHide | `iphoneos-arm64e` |
 
-It needs PreferenceLoader and a tweak loader such as ElleKit or Substrate. Respring after installing.
+It needs PreferenceLoader and a tweak loader such as ElleKit or Substrate. Respring after installing. Tsumugi takes about 220 MB, but installing needs 450 MB free. If you update from iOS 15 or older to iOS 16 or newer, install it again.
 
 ### Where it has run
 
@@ -27,7 +27,7 @@ On iOS 17, WebKit draws pages in a separate process, and some jailbreaks can't l
 ## What it changes
 
 - Safari, the Safari sheet that apps open, and web views in installed apps.
-- An app keeps iOS's WebKit until it first uses a web view. The new libraries take about 220 MB of storage and are only loaded then.
+- An app keeps iOS's WebKit until it first uses a web view. The new libraries are only loaded then.
 - App extensions, Apple's other apps and the jailbreak's own apps, including your package manager, keep iOS's WebKit.
 
 ## Settings

@@ -39,7 +39,7 @@ static BOOL TsumugiIsWanted(void) {
 	@autoreleasepool {
 		BOOL safari = TsumugiIsSafari();
 		if (!safari && !TsumugiIsInstalledApp()) return;
-		if (!TsumugiIsNeeded() || TsumugiIsBlocked() || !TsumugiIsWanted()) return;
+		if (!TsumugiIsNeeded() || TsumugiIsBlocked() || !TsumugiIsWanted() || !TsumugiHasLibraries()) return;
 
 		TsumugiReportPrepare();
 		TsumugiReport(@"start");

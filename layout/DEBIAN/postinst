@@ -13,6 +13,13 @@ for root in "" /var/jb; do
 		echo "This jailbreak doesn't let tweaks change the part of WebKit that draws pages on iOS 17, so Tsumugi stays off."
 	fi
 
+	# Each set of libraries takes about 220 MB, and only one fits this iOS version.
+	if [ -n "$system" ]; then
+		unused=14
+		dpkg --compare-versions "$system" ge 16 || unused=16
+		rm -rf "$root/usr/lib/tsumugi/$unused"
+	fi
+
 	break
 done
 

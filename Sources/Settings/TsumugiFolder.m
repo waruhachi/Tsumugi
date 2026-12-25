@@ -25,3 +25,7 @@ const char *TsumugiLibraryFolder(void) {
 
 	return folder;
 }
+
+BOOL TsumugiHasLibraries(void) {
+	return !access([@(TsumugiLibraryFolder()) stringByAppendingPathComponent:@"TsumugiWebKit.dylib"].fileSystemRepresentation, F_OK);
+}

@@ -16,3 +16,6 @@ NSString *TsumugiSettingsFolder(void);
 
 // Holds the libraries for this iOS version. There is one set for iOS 14 and 15 and one for iOS 16 and 17.
 const char *TsumugiLibraryFolder(void);
+
+// Installing keeps only the set this iOS version needs, so after an iOS update it can be missing until Tsumugi is installed again.
+BOOL TsumugiHasLibraries(void);
