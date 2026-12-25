@@ -51,10 +51,14 @@ static BOOL TsumugiIsWanted(void) {
 
 		if (safari) {
 			BOOL switched = TsumugiSwitchStart(TsumugiLibraryFolder(), @[TSUMUGI_WEBKIT], nil);
-			if (switched) TsumugiPrepareSystemMainThread();
+			if (switched) {
+				TsumugiPrepareSystemMainThread();
+				TsumugiShowFullScreenVideo();
+			}
 		} else {
 			TsumugiSwitchOnFirstUse(TsumugiLibraryFolder(), TSUMUGI_WEBKIT, ^{
 				TsumugiPrepareSystemMainThread();
+				TsumugiShowFullScreenVideo();
 			});
 		}
 

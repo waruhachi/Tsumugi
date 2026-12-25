@@ -7,7 +7,7 @@ TWEAK_NAME = Tsumugi TsumugiHelper
 TOOL_NAME = tsumugi-settings tsumugi-check
 BUNDLE_NAME = TsumugiPreferences
 
-Tsumugi_FILES = Sources/Switch/Tsumugi.x Sources/Switch/TsumugiBlocks.x Sources/Switch/TsumugiClasses.m Sources/Switch/TsumugiFirstUse.m Sources/Switch/TsumugiImages.m Sources/Switch/TsumugiReport.m Sources/Switch/TsumugiSwitch.x $(wildcard Sources/Settings/*.m)
+Tsumugi_FILES = Sources/Switch/Tsumugi.x Sources/Switch/TsumugiBlocks.x Sources/Switch/TsumugiClasses.m Sources/Switch/TsumugiFirstUse.m Sources/Switch/TsumugiFullScreen.x Sources/Switch/TsumugiImages.m Sources/Switch/TsumugiReport.m Sources/Switch/TsumugiSwitch.x $(wildcard Sources/Settings/*.m)
 Tsumugi_CFLAGS = -fobjc-arc
 
 TsumugiHelper_FILES = Sources/Helper/TsumugiHelper.x Sources/Helper/TsumugiFunctions.x Sources/Helper/TsumugiServices.x Sources/Switch/TsumugiBlocks.x Sources/Switch/TsumugiClasses.m Sources/Switch/TsumugiFirstUse.m Sources/Switch/TsumugiImages.m Sources/Switch/TsumugiReport.m Sources/Switch/TsumugiSwitch.x $(wildcard Sources/Settings/*.m)

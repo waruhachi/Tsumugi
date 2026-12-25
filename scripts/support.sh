@@ -4,7 +4,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 sdk=$(xcrun -sdk iphoneos --show-sdk-path)
 warnings=(-Wall -Wextra -Wno-unused-parameter '-Wno-#warnings')
-missing=(-Wl,-U,_cccurve25519 -Wl,-U,_dyld_program_sdk_at_least -Wl,-U,_dyld_get_program_sdk_version -Wl,-U,_xpc_connection_set_bootstrap -Wl,-U,__CFBundleSetupXPCBootstrap)
+missing=(-Wl,-U,_cccurve25519 -Wl,-U,_dyld_program_sdk_at_least -Wl,-U,_dyld_get_program_sdk_version -Wl,-U,_xpc_connection_get_pid -Wl,-U,_xpc_connection_set_bootstrap -Wl,-U,__CFBundleSetupXPCBootstrap)
 frameworks=(-framework Foundation -framework CoreFoundation -framework CoreVideo -framework CoreMedia -framework ImageIO -framework QuartzCore -framework UIKit -framework VideoToolbox)
 
 support() {

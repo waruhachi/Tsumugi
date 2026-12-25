@@ -92,6 +92,7 @@ class Builder:
         self.class_renames = {}
         self.support_exports = set()
         self.hidden_exports = set()
+        self.named_functions = {}
         self.skip_system_deps = False
         self.arm64e = False
         self.needed_libs = set()
@@ -1859,6 +1860,10 @@ class Builder:
                 if flags & 0x10:
                     payload += enc_uleb(place(other))
                 entries.append((name, payload))
+
+        # Lets the tweak find one of the library's own functions by name.
+        for name, address in self.named_functions.items():
+            entries.append((name.encode(), enc_uleb(0) + enc_uleb(self.moved(address) - self.base)))
         return build_trie(entries)
 
 
@@ -2075,6 +2080,7 @@ def main():
         b.import_renames = cfg.get('import_renames', {})
         b.hidden_exports = set(cfg.get('hidden_exports', []))
         b.disabled = [(function_address(c, cfg['cache'], job['path'], symbol), DISABLED[result]) for symbol, result in job.get('disabled_functions', {}).items()]
+        b.named_functions = {name: function_address(c, cfg['cache'], job['path'], symbol) for name, symbol in job.get('named_functions', {}).items()}
         data = b.build()
         if b.compact:
             data, hidden = hide_swift(data)

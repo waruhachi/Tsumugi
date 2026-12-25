@@ -4,6 +4,7 @@
 #import <dlfcn.h>
 #import <objc/runtime.h>
 
+#import "TsumugiLayers.h"
 #import "TsumugiReplacements.h"
 
 TSUMUGI_EXPORT Class TsumugiFindClass(const char *name);

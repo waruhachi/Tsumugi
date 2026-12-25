@@ -40,6 +40,9 @@ Class TsumugiFindClass(const char *name) {
 	dispatch_once(&once, ^{
 		replacements = @{
 			@"ASCAgentProxy": TsumugiCredentialAgent.class,
+			@"BELayerHierarchy": TsumugiLayerHierarchy.class,
+			@"BELayerHierarchyHandle": TsumugiLayerHandle.class,
+			@"BELayerHierarchyHostingTransactionCoordinator": TsumugiLayerCoordinator.class,
 			@"PKShippingMethods": TsumugiShippingMethods.class,
 		};
 		empty = [NSSet setWithArray:@[

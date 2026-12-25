@@ -27,6 +27,9 @@
     "__ZN6WebKit15WebChromeClient18createWorkerClientERN3WTF24SerialFunctionDispatcherE": "empty",
     "__ZN6WebKit15LibWebRTCCodecs18initializeIfNeededEv": "return",
     "__ZN6WebKit23RemoteVideoCodecFactoryC2ERNS_10WebProcessE": "return"
+   },
+   "named_functions": {
+    "_TsumugiCreateLayerHostView": "__ZN6WebKit29VideoPresentationManagerProxy25createLayerHostViewWithIDEN3WTF23ObjectIdentifierGenericIN7WebCore30HTMLMediaElementIdentifierTypeENS1_38ObjectIdentifierMainThreadAccessTraitsEEEjRKNS3_9FloatSizeEf"
    }
   },
   {

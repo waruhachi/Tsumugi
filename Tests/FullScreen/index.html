@@ -1,0 +1,21 @@
+<!doctype html><meta name="viewport" content="width=device-width"><body style="font:15px -apple-system;padding:20px;background:#fff"><button style="font-size:24px;padding:40px;width:300px">Fill the screen</button><video src="test.mp4" playsinline muted loop width="200"></video><pre id="out" style="white-space:pre-wrap"></pre><script>
+// Tap the button. The video should fill the screen and keep playing, and come back after a while. With ?playing in the address, the video already plays in the page before that, and with ?loaded it has loaded.
+const video = document.querySelector("video");
+const say = line => { out.textContent += line + "\n"; return fetch("/report", { method: "POST", body: line }); };
+const wait = time => new Promise(done => setTimeout(done, time));
+const state = () => `full screen ${video.webkitDisplayingFullscreen}, at ${video.currentTime.toFixed(1)}, paused ${video.paused}, size ${innerWidth}x${innerHeight}`;
+
+for (const name of ["webkitbeginfullscreen", "webkitendfullscreen", "error"]) video.addEventListener(name, () => say(name));
+document.querySelector("button").onclick = async () => {
+	video.play().catch(error => say("play: " + error));
+	try { video.webkitEnterFullscreen(); } catch (error) { say("enter: " + error); }
+	await wait(2000); await say(state());
+	await wait(1000); await say(state());
+	await wait(5000); video.webkitExitFullscreen();
+	await wait(1500); await say(state());
+	await say("finished");
+};
+if (location.search.includes("playing")) video.play();
+if (location.search.includes("loaded")) { video.preload = "auto"; video.load(); }
+say("ready");
+</script>
