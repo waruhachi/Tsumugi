@@ -1,0 +1,31 @@
+{
+ "exports": "Inputs/exports14.json",
+ "minimum": "14",
+ "masks_thread_register": true,
+ "deps_map": {
+  "/System/Library/PrivateFrameworks/PrintKitUI.framework/PrintKitUI": null
+ },
+ "extra_deps": [
+  "@loader_path/TsumugiOld.dylib"
+ ],
+ "import_renames": {
+  "_mach_port_get_refs": "_TsumugiPortReferences",
+  "_OBJC_CLASS_$_APSURLTokenInfo": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_ASDInstallWebAttributionParamsConfig": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_NSPresentationIntent": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_UIButtonConfiguration": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_UIFindInteraction": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_UISheetPresentationController": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_UISheetPresentationControllerDetent": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_UITextSearchingFindSession": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_UITextSelectionRectCustomHandleInfo": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_FPFontCreateFontsFromData": "_TsumugiFontsFromData",
+  "_objc_getClass": "_TsumugiFindClass",
+  "_objc_lookUpClass": "_TsumugiLookUpClass",
+  "_dlsym": "_TsumugiFindSymbol",
+  "_CFBundleCopyLocalizedString": "_TsumugiLocalizedString"
+ },
+ "extra_exports": {
+  "build/libraries/{system}/TsumugiOld.{arch}.dylib": "@loader_path/TsumugiOld.dylib"
+ }
+}

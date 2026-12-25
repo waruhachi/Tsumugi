@@ -1,0 +1,142 @@
+{
+ "cache": "Inputs/WebKit-{arch}/dyld_shared_cache_{arch}",
+ "exports": "Inputs/exports16.json",
+ "minimum": "16",
+ "deps_map": {
+  "/System/Library/Frameworks/WebKit.framework/WebKit": "@loader_path/TsumugiWebKit.dylib",
+  "/System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore": "@loader_path/TsumugiJavaScriptCore.dylib",
+  "/System/Library/PrivateFrameworks/WebCore.framework/WebCore": "@loader_path/TsumugiWebCore.dylib",
+  "/System/Library/PrivateFrameworks/WebKitLegacy.framework/WebKitLegacy": "@loader_path/TsumugiWebKitLegacy.dylib",
+  "/System/Library/PrivateFrameworks/WebGPU.framework/WebGPU": "@loader_path/TsumugiWebGPU.dylib",
+  "/System/Library/PrivateFrameworks/WebInspector.framework/WebInspector": "@loader_path/TsumugiWebInspector.dylib",
+  "/System/Library/PrivateFrameworks/WebCore.framework/Frameworks/libANGLE-shared.dylib": "@loader_path/TsumugiANGLE.dylib",
+  "/System/Library/PrivateFrameworks/WebCore.framework/Frameworks/libwebrtc.dylib": "@loader_path/TsumugiWebRTC.dylib",
+  "/System/Library/Frameworks/BrowserEngineCore.framework/BrowserEngineCore": "@loader_path/TsumugiBrowserEngineCore.dylib",
+  "/System/Library/PrivateFrameworks/ServiceExtensions.framework/ServiceExtensions": null,
+  "/System/Library/Frameworks/BrowserEngineKit.framework/BrowserEngineKit": null
+ },
+ "extra_deps": [
+  "@loader_path/TsumugiSupport.dylib"
+ ],
+ "images": [
+  {
+   "path": "/System/Library/Frameworks/WebKit.framework/WebKit",
+   "name": "@loader_path/TsumugiWebKit.dylib",
+   "out": "build/libraries/{system}/TsumugiWebKit.{arch}.dylib",
+   "disabled_functions": {
+    "__ZN6WebKit15WebChromeClient18createWorkerClientERN3WTF24SerialFunctionDispatcherE": "empty",
+    "__ZN6WebKit15LibWebRTCCodecs18initializeIfNeededEv": "return",
+    "__ZN6WebKit23RemoteVideoCodecFactoryC2ERNS_10WebProcessE": "return"
+   }
+  },
+  {
+   "path": "/System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore",
+   "name": "@loader_path/TsumugiJavaScriptCore.dylib",
+   "out": "build/libraries/{system}/TsumugiJavaScriptCore.{arch}.dylib"
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/WebCore.framework/WebCore",
+   "name": "@loader_path/TsumugiWebCore.dylib",
+   "out": "build/libraries/{system}/TsumugiWebCore.{arch}.dylib",
+   "disabled_functions": {
+    "__ZN3PAL44canLoad_VideoToolbox_VTRestrictVideoDecodersEv": "false"
+   }
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/WebKitLegacy.framework/WebKitLegacy",
+   "name": "@loader_path/TsumugiWebKitLegacy.dylib",
+   "out": "build/libraries/{system}/TsumugiWebKitLegacy.{arch}.dylib"
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/WebGPU.framework/WebGPU",
+   "name": "@loader_path/TsumugiWebGPU.dylib",
+   "out": "build/libraries/{system}/TsumugiWebGPU.{arch}.dylib"
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/WebInspector.framework/WebInspector",
+   "name": "@loader_path/TsumugiWebInspector.dylib",
+   "out": "build/libraries/{system}/TsumugiWebInspector.{arch}.dylib"
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/WebCore.framework/Frameworks/libANGLE-shared.dylib",
+   "name": "@loader_path/TsumugiANGLE.dylib",
+   "out": "build/libraries/{system}/TsumugiANGLE.{arch}.dylib"
+  },
+  {
+   "path": "/System/Library/PrivateFrameworks/WebCore.framework/Frameworks/libwebrtc.dylib",
+   "name": "@loader_path/TsumugiWebRTC.dylib",
+   "out": "build/libraries/{system}/TsumugiWebRTC.{arch}.dylib"
+  },
+  {
+   "path": "/System/Library/Frameworks/BrowserEngineCore.framework/BrowserEngineCore",
+   "name": "@loader_path/TsumugiBrowserEngineCore.dylib",
+   "out": "build/libraries/{system}/TsumugiBrowserEngineCore.{arch}.dylib"
+  }
+ ],
+ "two_level": true,
+ "import_renames": {
+  "_dlopen": "_TsumugiOpenLibrary",
+  "__CFCopySystemVersionDictionary": "_TsumugiCopySystemVersion",
+  "_CFBundleGetFunctionPointerForName": "_TsumugiBundleFunction",
+  "_xpc_connection_set_bootstrap": "_TsumugiSetBootstrap",
+  "_xpc_dictionary_get_bool": "_TsumugiDictionaryBool",
+  "_CGImageSourceCreateImageAtIndex": "_TsumugiCreateImage",
+  "_CGImageSourceCreateThumbnailAtIndex": "_TsumugiCreateThumbnail",
+  "_VTDecompressionSessionCreate": "_TsumugiCreateDecoder",
+  "_VTCompressionSessionCreate": "_TsumugiCreateEncoder",
+  "_GL_PixelStorei": "_TsumugiPixelStorei",
+  "_GL_TexImage2DRobustANGLE": "_TsumugiTexImage2D",
+  "_GL_TexSubImage2DRobustANGLE": "_TsumugiTexSubImage2D",
+  "_GL_TexImage3DRobustANGLE": "_TsumugiTexImage3D",
+  "_GL_TexSubImage3DRobustANGLE": "_TsumugiTexSubImage3D",
+  "_EGL_DestroyContext": "_TsumugiDestroyContext",
+  "_CGImageSourceDisableHardwareDecoding": "_TsumugiImageDecodingOption",
+  "_CGImageSourceEnableRestrictedDecoding": "_TsumugiImageDecodingOption",
+  "_CGStyleCreateColorMatrix": "_TsumugiMissingObject",
+  "_CGStyleCreateGaussianBlur": "_TsumugiMissingObject",
+  "_os_log_copy_message_string": "_TsumugiMissingObject",
+  "_os_log_set_hook": "_TsumugiMissingObject",
+  "_nw_resolution_report_get_dns_failure_reason": "_TsumugiMissingObject",
+  "_nw_resolution_report_get_extended_dns_error_extra_text": "_TsumugiMissingObject",
+  "_nw_resolution_report_get_provider_name": "_TsumugiMissingObject",
+  "_kSecAttrSharingGroup": "_TsumugiAttributeSharingGroup",
+  "_cccurve25519_make_key_pair": "_TsumugiMakeCurve25519KeyPair",
+  "_OBJC_CLASS_$_ASDInstallWebAttributionService": "_OBJC_CLASS_$_TsumugiInstallAttributionService",
+  "_OBJC_CLASS_$__UINonHostingVisibilityPropagationView": "_OBJC_CLASS_$_TsumugiVisibilityPropagationView",
+  "_dyld_program_sdk_at_least": "_TsumugiProgramSDKAtLeast",
+  "_dispatch_data_create": "_TsumugiDispatchData",
+  "_OBJC_CLASS_$_BEAutoFillTextSuggestion": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BEContextMenuConfiguration": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BEDragInteraction": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BEKeyEntryContext": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BELayerHierarchyHostingTransactionCoordinator": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BELayerHierarchyHostingView": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BEMediaEnvironment": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BENetworkingProcess": "_OBJC_CLASS_$_TsumugiHelperProcess",
+  "_OBJC_CLASS_$_BEProcessCapability": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BERenderingProcess": "_OBJC_CLASS_$_TsumugiHelperProcess",
+  "_OBJC_CLASS_$_BETextAlternatives": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BETextDocumentContext": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BETextDocumentRequest": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BETextInteraction": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BEWebContentProcess": "_OBJC_CLASS_$_TsumugiHelperProcess",
+  "_OBJC_CLASS_$_UITextSelectionDisplayInteraction": "_OBJC_CLASS_$_TsumugiMissingClass",
+  "_OBJC_CLASS_$_BEScrollView": "_OBJC_CLASS_$_TsumugiScrollView",
+  "_OBJC_METACLASS_$_BEScrollView": "_OBJC_METACLASS_$_TsumugiScrollView",
+  "_OBJC_CLASS_$_BETextSuggestion": "_OBJC_CLASS_$_TsumugiTextSuggestion",
+  "_OBJC_METACLASS_$_BETextSuggestion": "_OBJC_METACLASS_$_TsumugiTextSuggestion",
+  "_CGPDFPageLayoutGetAreaOfInterestAtPoint": "_TsumugiMissingObject",
+  "_cccurve25519_make_pub": "_TsumugiMakeCurve25519PublicKey",
+  "_UITextContentTypeCellularEID": "_TsumugiContentTypeCellularEID",
+  "_UITextContentTypeCellularIMEI": "_TsumugiContentTypeCellularIMEI",
+  "_pthread_key_init_np": "_TsumugiThreadKeyInit"
+ },
+ "extra_exports": {
+  "build/libraries/{system}/TsumugiSupport.{arch}.dylib": "@loader_path/TsumugiSupport.dylib"
+ },
+ "compact": true,
+ "class_renames": {
+  "WKSecureCodingURLWrapper": "TsumugiCodingURLWrapper",
+  "WKSecureCodingCGColorWrapper": "TsumugiCodingCGColorWrapper"
+ }
+}

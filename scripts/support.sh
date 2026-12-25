@@ -1,0 +1,54 @@
+#!/bin/bash
+# usage: support.sh   builds our own libraries: TsumugiSupport for both library sets, in debug and release, and TsumugiOld, which holds what iOS 14 and 15 lack
+set -euo pipefail
+cd "$(dirname "$0")/.."
+sdk=$(xcrun -sdk iphoneos --show-sdk-path)
+warnings=(-Wall -Wextra -Wno-unused-parameter '-Wno-#warnings')
+missing=(-Wl,-U,_cccurve25519 -Wl,-U,_dyld_program_sdk_at_least -Wl,-U,_dyld_get_program_sdk_version -Wl,-U,_xpc_connection_set_bootstrap -Wl,-U,__CFBundleSetupXPCBootstrap)
+frameworks=(-framework Foundation -framework CoreFoundation -framework CoreVideo -framework CoreMedia -framework ImageIO -framework QuartzCore -framework UIKit -framework VideoToolbox)
+
+support() {
+    local system=$1 arch=$2 variant=$3 objects target flags extra=()
+    target=(-isysroot "$sdk" -target "$arch-apple-ios$system.0")
+    flags=(-O2 "${warnings[@]}" -fvisibility=hidden -DDEBUG=$([ $variant = debug ] && echo 1 || echo 0) "${target[@]}")
+    [ $system = 14 ] && extra=(-Wl,-sectcreate,__TEXT,__shaders,Inputs/shaders/angle.metallib)
+    objects=$(mktemp -d)
+
+    xcrun clang++ "${flags[@]}" -fno-exceptions -Wno-implicit-exception-spec-mismatch -c Sources/Support/TsumugiSupport.cpp -o "$objects/Support.o"
+    for file in Sources/Support/*.m Sources/Settings/TsumugiSettings.m; do xcrun clang "${flags[@]}" -fobjc-arc -c "$file" -o "$objects/$(basename "$file" .m).o"; done
+
+    mkdir -p build/support/$system/$variant
+    xcrun clang++ -dynamiclib "${target[@]}" "$objects"/*.o "${frameworks[@]}" "${missing[@]}" ${extra[@]+"${extra[@]}"} -install_name @loader_path/TsumugiSupport.dylib -o build/support/$system/$variant/$arch.dylib
+    codesign -f -s - build/support/$system/$variant/$arch.dylib 2>/dev/null
+    rm -rf "$objects"
+}
+
+old() {
+    local arch=$1 objects target
+    target=(-isysroot "$sdk" -target "$arch-apple-ios14.0")
+    objects=$(mktemp -d)
+
+    xcrun clang "${target[@]}" -c Sources/StandIns/TsumugiReferences.S -o "$objects/References.o"
+    xcrun clang++ "${target[@]}" -O2 "${warnings[@]}" -D_LIBCPP_DISABLE_AVAILABILITY -fvisibility=default -c Sources/StandIns/TsumugiStreams.cpp -o "$objects/Streams.o"
+    for file in Sources/StandIns/*.m; do xcrun clang "${target[@]}" -O2 "${warnings[@]}" -fobjc-arc -c "$file" -o "$objects/$(basename "$file" .m).o"; done
+
+    mkdir -p build/libraries/14
+    xcrun clang++ "${target[@]}" -dynamiclib "$objects"/*.o -framework Foundation -framework Security -framework CoreGraphics -framework CoreText -framework CoreVideo -framework UIKit -lAccessibility -licucore -Wl,-U,_FPFontCreateFontsFromData -install_name @loader_path/TsumugiOld.dylib -o build/libraries/14/TsumugiOld.$arch.dylib
+    codesign -f -s - build/libraries/14/TsumugiOld.$arch.dylib 2>/dev/null
+    rm -rf "$objects"
+}
+
+jobs=()
+for arch in arm64 arm64e; do
+    old $arch & jobs+=($!)
+    for system in 14 16; do
+        for variant in debug release; do support $system $arch $variant & jobs+=($!); done
+    done
+done
+for job in "${jobs[@]}"; do wait "$job"; done
+
+for system in 14 16; do
+    mkdir -p build/libraries/$system
+    for arch in arm64 arm64e; do cp build/support/$system/debug/$arch.dylib build/libraries/$system/TsumugiSupport.$arch.dylib; done
+    for variant in debug release; do (cd build/support/$system/$variant && lipo -create arm64.dylib arm64e.dylib -output TsumugiSupport.dylib); done
+done
