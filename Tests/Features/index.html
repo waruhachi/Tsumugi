@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:14px -apple-system;margin:16px;background:#fff"><div id="room"></div><pre id="out" style="white-space:pre-wrap"></pre><script>
+// Tries many web features by itself and prints what each one gave. "failed" or "no answer" is worth a look.
+const say = line => { out.textContent += line + "\n"; return fetch("/report", { method: "POST", body: line }); };
+const wait = time => new Promise(done => setTimeout(done, time));
+const tests = {
+	async storage() { localStorage.a = "1"; sessionStorage.a = "2"; document.cookie = "a=3"; return localStorage.a + sessionStorage.a + document.cookie.includes("a=3"); },
+	database: () => new Promise((done, fail) => {
+		const open = indexedDB.open("features", 1);
+		open.onupgradeneeded = () => open.result.createObjectStore("store");
+		open.onerror = () => fail(open.error);
+		open.onsuccess = () => { const store = open.result.transaction("store", "readwrite").objectStore("store"); store.put(new Blob(["blob"]), 1); store.get(1).onsuccess = async event => done(await event.target.result.text()); };
+	}),
+	async files() { const folder = await navigator.storage.getDirectory(); await folder.getFileHandle("a", { create: true }); const names = []; for await (const name of folder.keys()) names.push(name); return names.join(); },
+	async cache() { const cache = await caches.open("a"); await cache.put("/x", new Response("cached")); return (await cache.match("/x")).text(); },
+	worker: () => new Promise((done, fail) => { const worker = new Worker("worker.js"); worker.onmessage = event => done(event.data); worker.onerror = fail; worker.postMessage(1); }),
+	async module() { return (await import("data:text/javascript,export default 7")).default; },
+	async service() { await navigator.serviceWorker.register("service.js"); await navigator.serviceWorker.ready; for (let i = 0; i < 20 && !navigator.serviceWorker.controller; i++) await wait(100); return (await fetch("from-service")).text(); },
+	channel: () => new Promise(done => { const one = new BroadcastChannel("a"), two = new BroadcastChannel("a"); two.onmessage = event => done(event.data); one.postMessage("heard"); }),
+	async crypto() { const key = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]); const data = new Uint8Array(8), kind = { name: "ECDSA", hash: "SHA-256" }; return crypto.subtle.verify(kind, key.publicKey, await crypto.subtle.sign(kind, key.privateKey, data), data); },
+	async secret() { const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]), iv = crypto.getRandomValues(new Uint8Array(12)); return new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode("secret")))); },
+	async curve25519() { const key = await crypto.subtle.generateKey({ name: "Ed25519" }, false, ["sign", "verify"]); const data = new Uint8Array(8); return crypto.subtle.verify("Ed25519", key.publicKey, await crypto.subtle.sign("Ed25519", key.privateKey, data), data); },
+	async compression() { const stream = new Blob(["a".repeat(999)]).stream().pipeThrough(new CompressionStream("gzip")).pipeThrough(new DecompressionStream("gzip")); return (await new Response(stream).text()).length; },
+	socket: () => new Promise((done, fail) => { const socket = new WebSocket("wss://ws.postman-echo.com/raw"); socket.onopen = () => socket.send("echo"); socket.onmessage = event => done(event.data); socket.onerror = () => fail("socket error"); }),
+	async secure() { return (await fetch("https://httpbin.org/get?a=1", { cache: "no-store" })).status; },
+	async sound() { const audio = new OfflineAudioContext(1, 4800, 48000); await audio.audioWorklet.addModule("worklet.js"); new AudioWorkletNode(audio, "tone").connect(audio.destination); return (await audio.startRendering()).getChannelData(0)[2000]; },
+	async voices() { for (let i = 0; i < 20 && !speechSynthesis.getVoices().length; i++) await wait(100); return speechSynthesis.getVoices().length > 0; },
+	canvas() { const canvas = document.createElement("canvas"); const context = canvas.getContext("2d"); context.fillStyle = "color(display-p3 1 0 0)"; context.fillRect(0, 0, 9, 9); context.font = "20px sans-serif"; return `${context.getImageData(1, 1, 1, 1).data} text ${context.measureText("Tsumugi 紡ぎ").width > 50} jpeg ${canvas.toDataURL("image/jpeg").length > 500}`; },
+	webgl() { const context = document.createElement("canvas").getContext("webgl2"); return context && `${context.getParameter(context.VERSION)}, error ${context.getError()}`; },
+	async font() { const face = new FontFace("Probe", "url(https://cdn.jsdelivr.net/npm/@fontsource/roboto@5.0.8/files/roboto-latin-400-normal.woff2)"); await face.load(); return face.status; },
+	async svg() { const image = new Image(); image.src = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='9' height='9'><filter id='a'><feGaussianBlur stdDeviation='1'/></filter><rect width='9' height='9' filter='url(%23a)' fill='red'/></svg>"; await image.decode(); return image.naturalWidth; },
+	async pictures() { const kinds = { webp: "UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA", gif: "R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" }; const found = []; for (const kind in kinds) { const image = new Image(); image.src = `data:image/${kind};base64,${kinds[kind]}`; await image.decode().then(() => found.push(kind), () => 0); } return found.join(); },
+	styles: () => ["selector(:has(a))", "(container-type: inline-size)", "(color: oklch(50% 0 0))", "(grid-template-rows: subgrid)", "selector(&)", "(transition-behavior: allow-discrete)", "(text-wrap: balance)"].map(name => CSS.supports(name) ? 1 : 0).join(""),
+	dialog() { const dialog = document.createElement("dialog"); room.append(dialog); dialog.showModal(); const open = dialog.open; dialog.close(); return open && "popover" in dialog; },
+	fields() { const kinds = ["date", "time", "month", "color", "range", "file"]; for (const kind of kinds) { const field = document.createElement("input"); field.type = kind; room.append(field); field.offsetWidth; } const list = document.createElement("select"); list.append(new Option("one")); room.append(list); return [...room.querySelectorAll("input")].map(field => field.type).join(); },
+	formulas() { const frame = document.createElement("div"); frame.innerHTML = "<math><mfrac><mi>a</mi><mi>b</mi></mfrac></math>"; room.append(frame); return frame.offsetHeight > 10; },
+	language: () => `${new Intl.DateTimeFormat("ja", { dateStyle: "full" }).format(new Date(0)).length > 5} ${new Intl.ListFormat("en").format(["a", "b"])} ${[...new Intl.Segmenter("ja", { granularity: "word" }).segment("今日は晴れ")].length}`,
+	script: () => `${Object.groupBy([1, 2], number => number % 2)[1]} ${[3, 1].toSorted()} ${"a1".replace(/(?<=a)\d/, "x")} ${structuredClone(new Map([[1, 2]])).get(1)}`,
+	async copying() { return `${typeof navigator.clipboard?.writeText} share ${navigator.canShare?.({ url: location.href })}`; },
+	async document() { const frame = document.createElement("iframe"); frame.srcdoc = "<p>inside"; frame.sandbox = "allow-same-origin"; room.append(frame); await new Promise(done => frame.onload = done); return frame.contentDocument.body.innerText.trim(); },
+	async call() { const one = new RTCPeerConnection(), two = new RTCPeerConnection(); one.onicecandidate = event => two.addIceCandidate(event.candidate); two.onicecandidate = event => one.addIceCandidate(event.candidate); const channel = one.createDataChannel("a"); const heard = new Promise(done => two.ondatachannel = event => event.channel.onmessage = message => done(message.data)); channel.onopen = () => channel.send("through"); await one.setLocalDescription(); await two.setRemoteDescription(one.localDescription); await two.setLocalDescription(); await one.setRemoteDescription(two.localDescription); return heard; },
+	passkeys: async () => `${typeof PublicKeyCredential} ${await window.PublicKeyCredential?.isUserVerifyingPlatformAuthenticatorAvailable()}`,
+	notices: () => `${typeof Notification} ${typeof PushManager}`,
+};
+
+(async () => {
+	await say(navigator.userAgent);
+	for (const name in tests) await say(`${name}: ${await Promise.race([(async () => tests[name]())().catch(error => "failed " + error), wait(6000).then(() => "no answer")])}`);
+	await say("finished");
+})();
+</script>

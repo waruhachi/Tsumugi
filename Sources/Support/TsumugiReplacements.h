@@ -10,15 +10,11 @@
 
 #define TSUMUGI_EXPORT __attribute__((visibility("default")))
 
-extern void cccurve25519(uint8_t *output, const uint8_t *secretKey, const uint8_t *base);
-
 TSUMUGI_EXPORT extern const CFStringRef TsumugiAttributeSharingGroup;
 TSUMUGI_EXPORT extern NSString *const TsumugiContentTypeCellularEID;
 TSUMUGI_EXPORT extern NSString *const TsumugiContentTypeCellularIMEI;
 TSUMUGI_EXPORT OSStatus TsumugiImageDecodingOption(void);
 TSUMUGI_EXPORT void *TsumugiMissingObject(void);
-TSUMUGI_EXPORT int TsumugiMakeCurve25519PublicKey(uint8_t *publicKey, const uint8_t *secretKey);
-TSUMUGI_EXPORT int TsumugiMakeCurve25519KeyPair(void *random, uint8_t *publicKey, uint8_t *secretKey);
 
 TSUMUGI_EXPORT
 @interface TsumugiInstallAttributionService : NSObject

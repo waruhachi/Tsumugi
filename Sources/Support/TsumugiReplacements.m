@@ -12,21 +12,6 @@ void *TsumugiMissingObject(void) {
 	return NULL;
 }
 
-int TsumugiMakeCurve25519PublicKey(uint8_t *publicKey, const uint8_t *secretKey) {
-	static const uint8_t base[32] = {9};
-
-	cccurve25519(publicKey, secretKey, base);
-	return 0;
-}
-
-int TsumugiMakeCurve25519KeyPair(void *random, uint8_t *publicKey, uint8_t *secretKey) {
-	arc4random_buf(secretKey, 32);
-	secretKey[0] &= 248;
-	secretKey[31] = (secretKey[31] & 127) | 64;
-
-	return TsumugiMakeCurve25519PublicKey(publicKey, secretKey);
-}
-
 @implementation TsumugiInstallAttributionService
 
 + (instancetype)sharedInstance {
