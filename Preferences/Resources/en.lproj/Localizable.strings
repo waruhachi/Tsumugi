@@ -1,0 +1,152 @@
+/* Button that closes a message. */
+"common.ok" = "OK";
+
+/* Button that closes a question without changing anything. */
+"common.cancel" = "Cancel";
+
+/* Button that saves the text the user typed. */
+"common.save" = "Save";
+
+/* Main switch. Off means every app uses the WebKit that came with iOS. */
+"general.enabled" = "Enabled";
+
+/* Shown under the main switch. */
+"general.footer" = "Changes reach an app the next time it opens.";
+
+/* Shown under the main switch on iOS 17.7 and later, where Tsumugi does nothing. */
+"general.not_needed" = "This iOS version already has this WebKit or a newer one, so Tsumugi does nothing here.";
+
+/* Shown under the main switch on iOS 17 with a jailbreak that can't load tweaks into a part of WebKit that Tsumugi needs. */
+"general.blocked" = "This jailbreak doesn't let tweaks change the part of WebKit that draws pages on iOS 17, so Tsumugi stays off.";
+
+/* Row and page title. The page has one switch per app. */
+"apps.title" = "Apps";
+
+/* Name for the Safari page that opens inside other apps, listed next to Safari. */
+"apps.safari_sheet" = "Safari inside apps";
+
+/* Header for settings that websites can notice. */
+"websites.title" = "Websites";
+
+/* Switch. WebGL is the name of a web standard for 3D graphics, so don't translate it. */
+"websites.webgl" = "WebGL";
+
+/* Switch for voice and video calls made on websites. */
+"websites.calls" = "Voice and video calls";
+
+/* Row and page title. The iOS version that websites are told. */
+"version.title" = "Reported iOS version";
+
+/* Choice that tells websites the real iOS version. %@ is that version, such as 16.3.1. */
+"version.standard" = "This device's version (%@)";
+
+/* Choice that tells websites the iOS version this WebKit comes from. */
+"version.engine" = "17.7, the version of this WebKit";
+
+/* Shown under the versions to choose from. */
+"version.footer" = "Websites use this to decide which code to send. If you report a version newer than 17.7, some will send code this WebKit can't run, and those pages will break.";
+
+/* Shown when the user types a version, and again if what they typed isn't one. */
+"version.custom_message" = "Enter a version such as 17.5 or 17.6.1.";
+
+/* Row and page title. The user agent is the text a browser sends to say what it is. */
+"agent.title" = "User agent";
+
+/* Choice that leaves the user agent as it is. */
+"agent.standard" = "Standard";
+
+/* Choice that makes websites see Safari on an iPhone. */
+"agent.iphone" = "Safari on iPhone";
+
+/* Choice that makes websites see Safari on an iPad. */
+"agent.ipad" = "Safari on iPad";
+
+/* Choice that makes websites see Safari on a Mac. */
+"agent.mac" = "Safari on Mac";
+
+/* Shown under the user agents to choose from. */
+"agent.footer" = "Apps that set their own user agent keep it. The reported iOS version only applies to the standard user agent.";
+
+/* Shown when the user types a user agent, and again if it can't be used. */
+"agent.custom_message" = "Use up to 512 plain English letters, digits and symbols.";
+
+/* Choice that lets the user type their own text, and the title of the box they type it in. */
+"choice.custom" = "Custom";
+
+/* The same choice once the user has typed something. %@ is what they typed. */
+"choice.custom_value" = "Custom: %@";
+
+/* Title of the message shown when the typed text can't be used. */
+"choice.refused" = "That can't be used";
+
+/* Header for settings that change how easily a website can attack the device. */
+"security.title" = "Security";
+
+/* Switch. WebAssembly is the name of a web standard, so don't translate it. */
+"security.webassembly" = "WebAssembly";
+
+/* Shown under the JIT and WebAssembly settings while the JIT is off. */
+"security.footer" = "With the JIT off, heavy web games and editors are slow or don't work. WebAssembly needs the full JIT.";
+
+/* Shown under the JIT and WebAssembly settings while the JIT is set to Basic. */
+"security.footer_basic" = "The basic JIT is on. Websites have more ways to attack this device than with it off.";
+
+/* Shown under the JIT and WebAssembly settings while the JIT is set to Full. */
+"security.footer_full" = "The full JIT is on. Websites can use its known bugs to attack this device. Turn it off when you no longer need it.";
+
+/* Row and page title. The JIT is the part of WebKit that turns scripts into machine code. Don't translate JIT. */
+"jit.title" = "JavaScript JIT";
+
+/* Choice that leaves the JIT off. */
+"jit.off" = "Off";
+
+/* Choice that turns on only the simplest part of the JIT. */
+"jit.basic" = "Basic";
+
+/* Choice that turns on all of the JIT. */
+"jit.full" = "Full";
+
+/* Shown under the JIT choices. */
+"jit.footer" = "The JIT makes scripts faster. It is also the part of WebKit that attackers have used most, and this version of it has bugs that Apple fixed only in later iOS versions.";
+
+/* Title of the warning before the basic JIT is turned on. */
+"jit.basic_title" = "Turn on the basic JIT?";
+
+/* Warning before the basic JIT is turned on. */
+"jit.basic_message" = "This makes heavy pages faster and leaves out the parts of the JIT that attackers have used most. It still has bugs that Apple fixed only in later iOS versions, so a website has more ways to attack this device than with the JIT off.";
+
+/* Button that turns the basic JIT on. */
+"jit.basic_action" = "Turn on";
+
+/* Title of the first warning before the full JIT is turned on. */
+"jit.first_title" = "Turn on the full JIT?";
+
+/* First warning before the full JIT is turned on. */
+"jit.first_message" = "This WebKit has bugs in its JIT that Apple fixed only in later iOS versions. Attackers have used bugs like these to take over phones from a web page, without a tap. Tsumugi keeps the JIT off for this reason.";
+
+/* Button that goes on to the second warning. */
+"jit.first_action" = "Continue";
+
+/* Title of the second and last warning before the full JIT is turned on. */
+"jit.second_title" = "Every website gets this";
+
+/* Second and last warning before the full JIT is turned on. */
+"jit.second_message" = "Turning on the JIT affects every app and website that uses Tsumugi, including ads inside pages. On a jailbroken device, an attack that gets through can reach your messages, photos and passwords.";
+
+/* Button that turns the full JIT on. */
+"jit.second_action" = "Turn on anyway";
+
+/* Button that puts every setting back, and the title of the question it asks. */
+"reset.title" = "Reset settings";
+
+/* Question asked before every setting goes back to its standard value. */
+"reset.message" = "Every setting goes back to how it was when you installed Tsumugi. This includes the apps you turned off.";
+
+/* Button that puts every setting back. */
+"reset.action" = "Reset";
+
+/* Title of the message shown when a setting couldn't be saved. */
+"failure.title" = "Couldn't save";
+
+/* Shown when a setting couldn't be saved. */
+"failure.message" = "The setting wasn't changed. Try installing Tsumugi again.";
