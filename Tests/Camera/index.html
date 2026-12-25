@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="font:15px -apple-system;margin:20px;background:#fff"><video id="own" playsinline muted autoplay width="140"></video><video id="received" playsinline muted autoplay width="140"></video><pre id="out" style="white-space:pre-wrap"></pre><script>
+// Asks for the camera and the microphone, so allow both. It only prints sizes and brightness and never sends a picture anywhere.
+const say = line => { out.textContent += line + "\n"; return fetch("/report", { method: "POST", body: line }); };
+const wait = time => new Promise(done => setTimeout(done, time));
+
+function look(video) {
+	const context = Object.assign(document.createElement("canvas"), { width: 64, height: 48 }).getContext("2d");
+	context.drawImage(video, 0, 0, 64, 48);
+	const light = context.getImageData(0, 0, 64, 48).data.filter((_, index) => index % 4 != 3);
+	return `${video.videoWidth}x${video.videoHeight}, ready ${video.readyState}, brightest ${Math.max(...light)}`;
+}
+
+async function call(stream) {
+	const one = new RTCPeerConnection(), two = new RTCPeerConnection();
+	one.onicecandidate = event => two.addIceCandidate(event.candidate);
+	two.onicecandidate = event => one.addIceCandidate(event.candidate);
+	two.ontrack = event => received.srcObject = event.streams[0];
+	for (const track of stream.getTracks()) one.addTrack(track, stream);
+	await one.setLocalDescription();
+	await two.setRemoteDescription(one.localDescription);
+	await two.setLocalDescription();
+	await one.setRemoteDescription(two.localDescription);
+	await wait(4000);
+	await say(`call: ${look(received)}`);
+	one.close(), two.close();
+}
+
+async function camera(facingMode) {
+	const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
+	own.srcObject = stream;
+	await wait(2500);
+	await say(`camera ${facingMode}: ${look(own)}`);
+	if (facingMode == "user") await call(stream);
+	stream.getTracks().forEach(track => track.stop());
+}
+
+async function microphone() {
+	const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+	const recorder = new MediaRecorder(stream);
+	let size = 0;
+	recorder.ondataavailable = event => size += event.data.size;
+	recorder.start();
+	await wait(1500);
+	await new Promise(done => { recorder.onstop = done; recorder.stop(); });
+	await say(`microphone: ${size} bytes of ${recorder.mimeType}`);
+	stream.getTracks().forEach(track => track.stop());
+}
+
+(async () => {
+	await camera("user").catch(error => say("camera: " + error));
+	await camera("environment").catch(error => say("camera: " + error));
+	await microphone().catch(error => say("microphone: " + error));
+	await say("finished");
+})();
+</script>

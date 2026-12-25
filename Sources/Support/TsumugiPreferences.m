@@ -28,6 +28,9 @@ static NSString *const TsumugiOffscreenCanvasInWorkers = @"OffscreenCanvasInWork
 static NSString *const TsumugiOpus = @"OpusDecoderEnabled";
 static NSString *const TsumugiVorbis = @"VorbisDecoderEnabled";
 
+// Without a GPU process the app has to run the camera itself, because page processes can't see one.
+static NSString *const TsumugiCamera = @"CaptureVideoInUIProcessEnabled";
+
 static NSString *const TsumugiWebGL = @"WebGLEnabled";
 static NSString *const TsumugiCalls = @"PeerConnectionEnabled";
 
@@ -53,11 +56,15 @@ static BOOL TsumugiMustStayOff(NSString *key) {
 	return [@[@"ManagedMediaSourceEnabled", TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiNewPasskeys] containsObject:key];
 }
 
-static void TsumugiTurnFeaturesOff(id<TsumugiPreferences> preferences) {
+static BOOL TsumugiMustStayOn(NSString *key) {
+	return !TsumugiUsesGPUProcess() && [key isEqualToString:TsumugiCamera];
+}
+
+static void TsumugiSetFeatures(id<TsumugiPreferences> preferences) {
 	Class class = object_getClass(preferences);
 
 	for (id<TsumugiFeature> feature in [class _internalDebugFeatures])
-		if (TsumugiMustStayOff([feature key])) [preferences _setEnabled:NO forInternalDebugFeature:feature];
+		if (TsumugiMustStayOff([feature key]) || TsumugiMustStayOn([feature key])) [preferences _setEnabled:TsumugiMustStayOn([feature key]) forInternalDebugFeature:feature];
 	for (id<TsumugiFeature> feature in [class _experimentalFeatures])
 		if (TsumugiMustStayOff([feature key])) [preferences _setEnabled:NO forExperimentalFeature:feature];
 
@@ -68,11 +75,12 @@ static void TsumugiTurnFeaturesOff(id<TsumugiPreferences> preferences) {
 	if (!setValue || !createString || !release) return;
 
 	// ManagedMediaSourceEnabled: iPhones got it in iOS 17, and it accepts no format on iOS 16. Sites that find it stop using what works.
-	for (NSString *key in @[TsumugiWebGL, TsumugiCalls, @"ManagedMediaSourceEnabled", TsumugiBlockLayerRehosting, TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiPasskeys, TsumugiNewPasskeys, TsumugiOpus, TsumugiVorbis, @"UseGPUProcessForMediaEnabled", @"WebRTCPlatformCodecsInGPUProcessEnabled", @"UseGPUProcessForDisplayCapture", @"CaptureVideoInGPUProcessEnabled", @"CaptureAudioInGPUProcessEnabled"]) {
-		if (!TsumugiMustStayOff(key)) continue;
+	for (NSString *key in @[TsumugiCamera, TsumugiWebGL, TsumugiCalls, @"ManagedMediaSourceEnabled", TsumugiBlockLayerRehosting, TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiPasskeys, TsumugiNewPasskeys, TsumugiOpus, TsumugiVorbis, @"UseGPUProcessForMediaEnabled", @"WebRTCPlatformCodecsInGPUProcessEnabled", @"UseGPUProcessForDisplayCapture", @"CaptureVideoInGPUProcessEnabled", @"CaptureAudioInGPUProcessEnabled"]) {
+		BOOL on = TsumugiMustStayOn(key);
+		if (!on && !TsumugiMustStayOff(key)) continue;
 
 		void *string = createString((__bridge CFStringRef)key);
-		setValue(preferences, false, string);
+		setValue(preferences, on, string);
 		release(string);
 	}
 }
@@ -81,13 +89,13 @@ static id TsumugiPreferencesStart(id preferences, SEL selector) {
 	preferences = TsumugiPreferencesInit(preferences, selector);
 	if (!preferences) return nil;
 
-	TsumugiTurnFeaturesOff(preferences);
+	TsumugiSetFeatures(preferences);
 
 	return preferences;
 }
 
-// Safari sets every feature to its own default, which would turn these back on.
-static void TsumugiKeepFeaturesOff(Class class) {
+// Safari sets every feature to its own default, which would undo these.
+static void TsumugiKeepFeatures(Class class) {
 	for (NSString *name in @[@"_setEnabled:forFeature:", @"_setEnabled:forInternalDebugFeature:", @"_setEnabled:forExperimentalFeature:"]) {
 		SEL selector = NSSelectorFromString(name);
 		Method method = class_getInstanceMethod(class, selector);
@@ -95,7 +103,7 @@ static void TsumugiKeepFeaturesOff(Class class) {
 
 		void (*original)(id, SEL, BOOL, id) = (void (*)(id, SEL, BOOL, id))method_getImplementation(method);
 		method_setImplementation(method, imp_implementationWithBlock(^(id preferences, BOOL enabled, id<TsumugiFeature> feature) {
-			original(preferences, selector, enabled && !TsumugiMustStayOff([feature key]), feature);
+			original(preferences, selector, TsumugiMustStayOn([feature key]) || (enabled && !TsumugiMustStayOff([feature key])), feature);
 		}));
 	}
 
@@ -146,7 +154,7 @@ void TsumugiPreparePreferences(void) {
 	Method method = class_getInstanceMethod(class, @selector(init));
 	TsumugiPreferencesInit = (id (*)(id, SEL))method_getImplementation(method);
 	class_replaceMethod(class, @selector(init), (IMP)TsumugiPreferencesStart, method_getTypeEncoding(method));
-	TsumugiKeepFeaturesOff(class);
+	TsumugiKeepFeatures(class);
 }
 
 __attribute__((constructor)) static void TsumugiPreferencesLibraryStart(void) {
