@@ -61,7 +61,7 @@ You can turn the JIT back on in the settings:
 
 ## Known limits
 
-- The camera and microphone may not work in web pages. This hasn't been tested.
+- On iOS 17, nobody has tried the camera and microphone in web pages yet. They work on iOS 14.8 and 16.
 - `ManagedMediaSource` is off.
 - Up to iOS 16, WebM files with Opus or Vorbis sound don't play their sound, and Web Audio can't decode them. Sites that check first, such as YouTube, use AAC.
 - AVIF pictures don't show before iOS 16.
