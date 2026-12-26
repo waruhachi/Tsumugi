@@ -33,11 +33,12 @@ static void TsumugiForward(Class class) {
 	Class metaclass = object_getClass(class);
 	class_replaceMethod(metaclass, @selector(forwardingTargetForSelector:), (IMP)TsumugiForwardingTarget, "@@::");
 
+	// A +load here belongs to an app's category, and the runtime may still have to call it from there.
 	unsigned int count = 0;
 	Method *methods = class_copyMethodList(metaclass, &count);
 	for (unsigned int index = 0; index < count; index++) {
 		SEL selector = method_getName(methods[index]);
-		if (selector == @selector(forwardingTargetForSelector:) || selector == @selector(initialize)) continue;
+		if (selector == @selector(forwardingTargetForSelector:) || selector == @selector(initialize) || selector == @selector(load)) continue;
 
 		method_setImplementation(methods[index], (IMP)_objc_msgForward);
 	}
