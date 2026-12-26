@@ -1,4 +1,4 @@
-#import "Library.h"
+#import "TsumugiTestLibrary.h"
 
 // Built twice: as the old framework, and with NEW as the later one, whose classes are bigger.
 #ifdef NEW

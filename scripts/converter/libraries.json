@@ -79,14 +79,11 @@
  "two_level": true,
  "import_renames": {
   "_dlopen": "_TsumugiOpenLibrary",
+  "_dlsym": "_TsumugiFindSymbol",
   "__CFCopySystemVersionDictionary": "_TsumugiCopySystemVersion",
   "_CFBundleGetFunctionPointerForName": "_TsumugiBundleFunction",
   "_xpc_connection_set_bootstrap": "_TsumugiSetBootstrap",
   "_xpc_dictionary_get_bool": "_TsumugiDictionaryBool",
-  "_CGImageSourceCreateImageAtIndex": "_TsumugiCreateImage",
-  "_CGImageSourceCreateThumbnailAtIndex": "_TsumugiCreateThumbnail",
-  "_VTDecompressionSessionCreate": "_TsumugiCreateDecoder",
-  "_VTCompressionSessionCreate": "_TsumugiCreateEncoder",
   "_GL_PixelStorei": "_TsumugiPixelStorei",
   "_GL_TexImage2DRobustANGLE": "_TsumugiTexImage2D",
   "_GL_TexSubImage2DRobustANGLE": "_TsumugiTexSubImage2D",
@@ -111,6 +108,7 @@
   "_OBJC_CLASS_$__UINonHostingVisibilityPropagationView": "_OBJC_CLASS_$_TsumugiVisibilityPropagationView",
   "_dyld_program_sdk_at_least": "_TsumugiProgramSDKAtLeast",
   "_dispatch_data_create": "_TsumugiDispatchData",
+  "__ZN7WebCore4Page23finalizeRenderingUpdateEN3WTF9OptionSetINS_28FinalizeRenderingUpdateFlagsEEE": "_TsumugiFinishRendering",
   "_OBJC_CLASS_$_BEAutoFillTextSuggestion": "_OBJC_CLASS_$_TsumugiMissingClass",
   "_OBJC_CLASS_$_BEContextMenuConfiguration": "_OBJC_CLASS_$_TsumugiMissingClass",
   "_OBJC_CLASS_$_BEDragInteraction": "_OBJC_CLASS_$_TsumugiMissingClass",
@@ -141,6 +139,10 @@
   "build/libraries/{system}/TsumugiSupport.{arch}.dylib": "@loader_path/TsumugiSupport.dylib"
  },
  "compact": true,
+ "texts": {
+  "image/jxl": "image/jx-",
+  "image/jxl,": "image/gif,"
+ },
  "class_renames": {
   "WKSecureCodingURLWrapper": "TsumugiCodingURLWrapper",
   "WKSecureCodingCGColorWrapper": "TsumugiCodingCGColorWrapper"

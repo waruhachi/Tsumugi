@@ -6,15 +6,15 @@ cd "$(dirname "$0")/.."
 
 convert() {
     local system=$1 arch=$2 out=build/libraries/$1 log=build/convert-$1-$2.log
-    python3 Converter/build.py $arch $system > "$log" 2>&1 || { tail -20 "$log"; return 1; }
-    printf 'Tsumugi%s\n' JavaScriptCore WebCore WebKit WebKitLegacy | xargs -P 2 -I{} uv run -q --no-project --with capstone python Converter/thread_slots.py --write $arch $system {} >> "$log" 2>&1 || { tail -20 "$log"; return 1; }
-    [ $system = 16 ] || python3 Converter/islands.py $out/*.$arch.dylib >> "$log" 2>&1 || { tail -20 "$log"; return 1; }
+    python3 scripts/converter/build.py $arch $system > "$log" 2>&1 || { tail -20 "$log"; return 1; }
+    printf 'Tsumugi%s\n' JavaScriptCore WebCore WebKit WebKitLegacy | xargs -P 2 -I{} uv run -q --no-project --with capstone python scripts/converter/thread_slots.py --write $arch $system {} >> "$log" 2>&1 || { tail -20 "$log"; return 1; }
+    [ $system = 16 ] || python3 scripts/converter/islands.py $out/*.$arch.dylib >> "$log" 2>&1 || { tail -20 "$log"; return 1; }
     [ -z "$(cat $out/*.$arch.dylib.missing.txt | sort -u | grep -v '^$')" ] || { echo "$system $arch lacks:"; cat $out/*.$arch.dylib.missing.txt | sort -u; }
     echo "converted $system $arch"
 }
 
 if [ -z "${1:-}" ]; then
-    python3 Converter/growth.py
+    python3 scripts/converter/growth.py
     export -f convert
     printf '%s\n' "16 arm64e" "16 arm64" "14 arm64" "14 arm64e" | xargs -P 2 -I{} bash -c 'convert {}'
 fi

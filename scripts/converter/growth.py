@@ -22,6 +22,6 @@ def sizes(path):
 old = sizes('Inputs/20D67-arm64e/dyld_shared_cache_arm64e')
 new = sizes('Inputs/WebKit-arm64e/dyld_shared_cache_arm64e')
 growth, name = max((new[name] - old[name], name) for name in old if name in new)
-room = int(re.search(r'TSUMUGI_ROOM (\d+)', open('Sources/Switch/TsumugiFirstUse.m').read())[1])
+room = int(re.search(r'TSUMUGI_ROOM (\d+)', open('Shared/TsumugiSwitch/TsumugiFirstUse.m').read())[1])
 print('%s grew the most, by %d bytes; room is %d' % (name, growth, room))
 sys.exit(growth > room)

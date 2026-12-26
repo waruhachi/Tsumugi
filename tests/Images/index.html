@@ -53,6 +53,10 @@ async function call(mime) {
 	// Open the page with ?callfirst to have an H.264 call before the pictures.
 	const first = location.search.includes("callfirst");
 	if (first) await call("video/H264").catch(error => say("first call: " + error));
+
+	// A video on the page used to leave every HEIC and AVIF picture black.
+	document.body.append(document.createElement("video"));
+
 	await picture("small.png", "small.png");
 	await picture("plain420.avif", "small.png");
 	await picture("small.heic", "small.png");

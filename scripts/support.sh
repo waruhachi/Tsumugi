@@ -5,20 +5,19 @@ cd "$(dirname "$0")/.."
 sdk=$(xcrun -sdk iphoneos --show-sdk-path)
 warnings=(-Wall -Wextra -Wno-unused-parameter '-Wno-#warnings')
 missing=(-Wl,-U,_cccurve25519 -Wl,-U,_cced25519_make_key_pair -Wl,-U,_cced25519_make_pub -Wl,-U,_cced25519_sign -Wl,-U,_cced25519_verify -Wl,-U,_dyld_program_sdk_at_least -Wl,-U,_dyld_get_program_sdk_version -Wl,-U,_xpc_connection_get_pid -Wl,-U,_xpc_connection_set_bootstrap -Wl,-U,__CFBundleSetupXPCBootstrap)
-frameworks=(-framework Foundation -framework CoreFoundation -framework CoreVideo -framework CoreMedia -framework ImageIO -framework QuartzCore -framework UIKit -framework VideoToolbox)
+frameworks=(-framework Foundation -framework CoreFoundation -framework CoreVideo -framework QuartzCore -framework UIKit)
 
 support() {
-    local system=$1 arch=$2 variant=$3 objects target flags extra=()
+    local system=$1 arch=$2 variant=$3 objects target flags
     target=(-isysroot "$sdk" -target "$arch-apple-ios$system.0")
     flags=(-O2 "${warnings[@]}" -fvisibility=hidden -DDEBUG=$([ $variant = debug ] && echo 1 || echo 0) "${target[@]}")
-    [ $system = 14 ] && extra=(-Wl,-sectcreate,__TEXT,__shaders,Inputs/shaders/angle.metallib)
     objects=$(mktemp -d)
 
-    xcrun clang++ "${flags[@]}" -fno-exceptions -Wno-implicit-exception-spec-mismatch -c Sources/Support/TsumugiSupport.cpp -o "$objects/Support.o"
-    for file in Sources/Support/*.m Sources/Settings/TsumugiSettings.m; do xcrun clang "${flags[@]}" -fobjc-arc -c "$file" -o "$objects/$(basename "$file" .m).o"; done
+    xcrun clang++ "${flags[@]}" -fno-exceptions -Wno-implicit-exception-spec-mismatch -c Support/TsumugiSupport/TsumugiSupport.cpp -o "$objects/Support.o"
+    for file in Support/TsumugiSupport/*.m Shared/TsumugiSettings/TsumugiSettings.m; do xcrun clang "${flags[@]}" -fobjc-arc -c "$file" -o "$objects/$(basename "$file" .m).o"; done
 
     mkdir -p build/support/$system/$variant
-    xcrun clang++ -dynamiclib "${target[@]}" "$objects"/*.o "${frameworks[@]}" "${missing[@]}" ${extra[@]+"${extra[@]}"} -install_name @loader_path/TsumugiSupport.dylib -o build/support/$system/$variant/$arch.dylib
+    xcrun clang++ -dynamiclib "${target[@]}" "$objects"/*.o "${frameworks[@]}" "${missing[@]}" -Wl,-sectcreate,__TEXT,__shaders,Inputs/shaders/angle.metallib -install_name @loader_path/TsumugiSupport.dylib -o build/support/$system/$variant/$arch.dylib
     codesign -f -s - build/support/$system/$variant/$arch.dylib 2>/dev/null
     rm -rf "$objects"
 }
@@ -28,9 +27,9 @@ old() {
     target=(-isysroot "$sdk" -target "$arch-apple-ios14.0")
     objects=$(mktemp -d)
 
-    xcrun clang "${target[@]}" -c Sources/StandIns/TsumugiReferences.S -o "$objects/References.o"
-    xcrun clang++ "${target[@]}" -O2 "${warnings[@]}" -D_LIBCPP_DISABLE_AVAILABILITY -fvisibility=default -c Sources/StandIns/TsumugiStreams.cpp -o "$objects/Streams.o"
-    for file in Sources/StandIns/*.m; do xcrun clang "${target[@]}" -O2 "${warnings[@]}" -fobjc-arc -c "$file" -o "$objects/$(basename "$file" .m).o"; done
+    xcrun clang "${target[@]}" -c Support/TsumugiStandIns/TsumugiReferences.S -o "$objects/References.o"
+    for file in Support/TsumugiStandIns/*.cpp; do xcrun clang++ "${target[@]}" -O2 -std=c++20 "${warnings[@]}" -D_LIBCPP_DISABLE_AVAILABILITY -fvisibility=default -c "$file" -o "$objects/$(basename "$file" .cpp).o"; done
+    for file in Support/TsumugiStandIns/*.m; do xcrun clang "${target[@]}" -O2 "${warnings[@]}" -fobjc-arc -c "$file" -o "$objects/$(basename "$file" .m).o"; done
 
     mkdir -p build/libraries/14
     xcrun clang++ "${target[@]}" -dynamiclib "$objects"/*.o -framework Foundation -framework Security -framework CoreGraphics -framework CoreText -framework CoreVideo -framework UIKit -lAccessibility -licucore -Wl,-U,_FPFontCreateFontsFromData -install_name @loader_path/TsumugiOld.dylib -o build/libraries/14/TsumugiOld.$arch.dylib

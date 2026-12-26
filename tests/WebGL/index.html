@@ -1,0 +1,260 @@
+<!doctype html><meta name="viewport" content="width=device-width"><body style="font:15px -apple-system;padding:20px"><canvas id="canvas" width="64" height="64"></canvas><pre id="out" style="white-space:pre-wrap"></pre><script>
+const say = line => { out.textContent += line + "\n"; return fetch("/report", { method: "POST", body: line }); };
+const red = [255, 0, 0, 255], green = [0, 255, 0, 255], blue = [0, 0, 255, 255], white = [255, 255, 255, 255], black = [0, 0, 0, 255], size = 64;
+let gl;
+
+function build(vertex, fragment) {
+	const program = gl.createProgram();
+	for (const [type, text] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+		const shader = gl.createShader(type);
+		gl.shaderSource(shader, "#version 300 es\nprecision highp float;" + text);
+		gl.compileShader(shader);
+		if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+		gl.attachShader(program, shader);
+	}
+	gl.bindAttribLocation(program, 0, "place");
+	gl.linkProgram(program);
+	if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program));
+	return program;
+}
+
+// Checks [x, y, colour] points of what is drawn now, with y going up.
+function check(points, tolerance = 2) {
+	const wrong = [];
+	for (const [x, y, colour] of points) {
+		const got = new Uint8Array(4);
+		gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, got);
+		if (colour.some((value, index) => Math.abs(value - got[index]) > tolerance)) wrong.push(`${x},${y} is ${[...got]}, not ${colour}`);
+	}
+	const error = gl.getError();
+	if (error) wrong.push("error " + error);
+	return wrong;
+}
+
+function clear() {
+	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+	gl.viewport(0, 0, size, size);
+	gl.clearColor(0, 0, 0, 1);
+	gl.clear(gl.COLOR_BUFFER_BIT);
+}
+
+function draw(mode, places, indices) {
+	clear();
+	gl.useProgram(draw.program ??= build("in vec2 place; void main() { gl_Position = vec4(place, 0, 1); gl_PointSize = 4.0; }", "out vec4 colour; void main() { colour = vec4(1, 0, 0, 1); }"));
+	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(places), gl.STATIC_DRAW);
+	gl.enableVertexAttribArray(0);
+	gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+	if (!indices) return gl.drawArrays(mode, 0, places.length / 2);
+
+	const type = { 1: gl.UNSIGNED_BYTE, 2: gl.UNSIGNED_SHORT, 4: gl.UNSIGNED_INT }[indices.BYTES_PER_ELEMENT];
+	gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+	gl.drawElements(mode, indices.length, type, 0);
+}
+
+function show(texture, level = 0, layer) {
+	clear();
+	const array = layer !== undefined;
+	const names = show[array ? "array" : "flat"] ??= build("in vec2 place; out vec2 where; void main() { where = place * 0.5 + 0.5; gl_Position = vec4(place, 0, 1); }",
+		array ? "precision highp sampler2DArray; in vec2 where; out vec4 colour; uniform sampler2DArray image; uniform float level, layer; void main() { colour = textureLod(image, vec3(where, layer), level); }"
+			: "in vec2 where; out vec4 colour; uniform sampler2D image; uniform float level; void main() { colour = textureLod(image, where, level); }");
+	gl.useProgram(names);
+	gl.bindTexture(array ? gl.TEXTURE_2D_ARRAY : gl.TEXTURE_2D, texture);
+	gl.uniform1f(gl.getUniformLocation(names, "level"), level);
+	if (array) gl.uniform1f(gl.getUniformLocation(names, "layer"), layer);
+	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+	gl.enableVertexAttribArray(0);
+	gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+	gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+
+function texture(target = gl.TEXTURE_2D, filter = gl.NEAREST) {
+	const made = gl.createTexture();
+	gl.bindTexture(target, made);
+	for (const name of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(target, name, name == gl.TEXTURE_MIN_FILTER && filter == gl.NEAREST_MIPMAP_NEAREST ? filter : gl.NEAREST);
+	for (const name of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(target, name, gl.CLAMP_TO_EDGE);
+	return made;
+}
+
+// Four coloured quarters: red and green at the bottom, blue and white at the top.
+function quarters(width = 32, height = 32) {
+	const data = new Uint8Array(width * height * 4);
+	for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) data.set([[red, green], [blue, white]][+(y >= height / 2)][+(x >= width / 2)], (y * width + x) * 4);
+	return data;
+}
+
+const placed = [[8, 8, red], [56, 8, green], [8, 56, blue], [56, 56, white]];
+
+function framebuffer(attached, level = 0, layer) {
+	const made = gl.createFramebuffer();
+	gl.bindFramebuffer(gl.FRAMEBUFFER, made);
+	if (layer === undefined) gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, attached, level);
+	else gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, attached, level, layer);
+	return made;
+}
+
+function filled(width = 32, height = 32, format = gl.RGBA8) {
+	const made = texture();
+	gl.texImage2D(gl.TEXTURE_2D, 0, format, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, quarters(width, height));
+	return made;
+}
+
+const square = [-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5], inside = [[32, 32, red], [20, 20, red], [44, 20, red], [44, 44, red], [20, 44, red], [4, 4, black], [60, 60, black]];
+const outline = [[16, 32, red], [48, 32, red], [32, 16, red], [32, 48, red], [32, 32, black]].map(([x, y, colour]) => [x, y, colour]);
+const kinds = { bytes: Uint8Array, shorts: Uint16Array, ints: Uint32Array };
+
+// A line may land one pixel to either side, so any of the pixels across it counts.
+function lines() {
+	const wrong = [];
+	const lit = (x, y) => { const got = new Uint8Array(4); gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, got); return got[0] > 200; };
+	for (const [name, across] of Object.entries({ left: [[15, 32], [16, 32]], right: [[47, 32], [48, 32]], bottom: [[32, 15], [32, 16]], top: [[32, 47], [32, 48]] })) if (!across.some(point => lit(...point))) wrong.push(name + " missing");
+	if (lit(32, 32) || lit(4, 4)) wrong.push("filled");
+	return wrong;
+}
+
+const tests = {
+	"triangles from arrays"() { draw(gl.TRIANGLE_FAN, square); return check(inside); },
+	"loop from arrays"() { draw(gl.LINE_LOOP, square); return lines(); },
+	"copy a texture out of a framebuffer"() {
+		framebuffer(filled());
+		const copy = texture();
+		gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, 32, 32, 0);
+		show(copy);
+		return check(placed);
+	},
+	"copy the canvas into a texture"() {
+		draw(gl.TRIANGLE_FAN, square);
+		const copy = texture();
+		gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGB, 0, 0, size, size, 0);
+		show(copy);
+		return check(inside);
+	},
+	"copy a part"() {
+		framebuffer(filled());
+		const copy = texture();
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 32, 32, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+		gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 16, 16, 16, 16);
+		show(copy);
+		return check([[8, 8, white], [28, 28, white], [56, 56, [0, 0, 0, 0]]]);
+	},
+	"copy into a layer"() {
+		framebuffer(filled());
+		const copy = texture(gl.TEXTURE_2D_ARRAY);
+		gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RGBA8, 32, 32, 3);
+		gl.copyTexSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, 2, 0, 0, 32, 32);
+		show(copy, 0, 2);
+		return check(placed);
+	},
+	"make smaller sizes"() {
+		const made = texture(gl.TEXTURE_2D, gl.NEAREST_MIPMAP_NEAREST);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 32, 32, 0, gl.RGBA, gl.UNSIGNED_BYTE, quarters());
+		gl.generateMipmap(gl.TEXTURE_2D);
+		show(made, 3);
+		return check(placed);
+	},
+	"make smaller sizes of layers"() {
+		const made = texture(gl.TEXTURE_2D_ARRAY, gl.NEAREST_MIPMAP_NEAREST), data = new Uint8Array(32 * 32 * 4 * 2);
+		data.fill(255);
+		data.set(quarters(), 32 * 32 * 4);
+		gl.texImage3D(gl.TEXTURE_2D_ARRAY, 0, gl.SRGB8_ALPHA8, 32, 32, 2, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+		gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+		show(made, 2, 1);
+		return check(placed);
+	},
+	"canvas as a texture, upside down"() {
+		const other = Object.assign(document.createElement("canvas"), { width: 32, height: 32 }), context = other.getContext("2d");
+		[["red", 0, 16], ["lime", 16, 16], ["blue", 0, 0], ["white", 16, 0]].forEach(([colour, x, y]) => { context.fillStyle = colour; context.fillRect(x, y, 16, 16); });
+		const made = texture();
+		gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+		gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, other);
+		gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+		show(made);
+		return check(placed);
+	},
+	"smooth edges"() {
+		const target = gl.createRenderbuffer(), many = gl.createFramebuffer();
+		gl.bindRenderbuffer(gl.RENDERBUFFER, target);
+		gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, gl.RGBA8, 32, 32);
+		gl.bindFramebuffer(gl.FRAMEBUFFER, many);
+		gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.RENDERBUFFER, target);
+		gl.clearColor(0, 1, 0, 1);
+		gl.clear(gl.COLOR_BUFFER_BIT);
+		const plain = texture();
+		gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, 32, 32);
+		const into = framebuffer(plain);
+		gl.bindFramebuffer(gl.READ_FRAMEBUFFER, many);
+		gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, into);
+		gl.blitFramebuffer(0, 0, 32, 32, 0, 0, 32, 32, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+		show(plain);
+		return check([[8, 8, green], [56, 56, green]]);
+	},
+};
+
+for (const [name, Kind] of Object.entries(kinds)) {
+	const end = 2 ** (8 * Kind.BYTES_PER_ELEMENT) - 1;
+	tests[`triangles from ${name}`] = () => { draw(gl.TRIANGLES, square, new Kind([0, 1, 2, 0, 2, 3])); return check(inside); };
+	tests[`fan from ${name}`] = () => { draw(gl.TRIANGLE_FAN, square, new Kind([0, 1, 2, 3])); return check(inside); };
+	tests[`loop from ${name}`] = () => { draw(gl.LINE_LOOP, square, new Kind([0, 1, 2, 3])); return lines(); };
+	tests[`two fans from ${name}`] = () => {
+		draw(gl.TRIANGLE_FAN, [-1, -1, 0, -1, 0, 0, -1, 0, 0, 0, 1, 0, 1, 1, 0, 1], new Kind([0, 1, 2, 3, end, 4, 5, 6, 7]));
+		return check([[8, 8, red], [28, 28, red], [36, 36, red], [56, 56, red], [8, 56, black], [56, 8, black]]);
+	};
+	tests[`strip with a break from ${name}`] = () => {
+		draw(gl.TRIANGLE_STRIP, [-1, -1, 0, -1, -1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 1, 1], new Kind([0, 1, 2, 3, end, 4, 5, 6, 7]));
+		return check([[8, 8, red], [28, 28, red], [36, 36, red], [56, 56, red], [8, 56, black], [56, 8, black]]);
+	};
+}
+
+for (const [name, filter] of [["sharp", "NEAREST"], ["smooth", "LINEAR"]]) for (const [way, box] of Object.entries({ larger: [0, 0, size, size], mirrored: [size, 0, 0, size], "upside down": [0, size, size, 0] })) {
+	tests[`${name} blit, ${way}`] = () => {
+		const from = framebuffer(filled()), plain = texture();
+		gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, size, size);
+		const into = framebuffer(plain);
+		gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
+		gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, into);
+		gl.blitFramebuffer(0, 0, 32, 32, ...box, gl.COLOR_BUFFER_BIT, gl[filter]);
+		show(plain);
+		const turn = { larger: (x, y) => [x, y], mirrored: (x, y) => [size - x, y], "upside down": (x, y) => [x, size - y] }[way];
+		return check(placed.map(([x, y, colour]) => [...turn(x, y), colour]));
+	};
+	tests[`${name} blit from a layer and size`] = () => {
+		if (way != "larger") return [];
+		const layers = texture(gl.TEXTURE_2D_ARRAY);
+		gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 2, gl.RGBA8, 64, 64, 3);
+		gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 1, 0, 0, 2, 32, 32, 1, gl.RGBA, gl.UNSIGNED_BYTE, quarters());
+		const from = framebuffer(layers, 1, 2), plain = texture();
+		gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, size, size);
+		const into = framebuffer(plain);
+		gl.bindFramebuffer(gl.READ_FRAMEBUFFER, from);
+		gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, into);
+		gl.blitFramebuffer(0, 0, 32, 32, 0, 0, size, size, gl.COLOR_BUFFER_BIT, gl[filter]);
+		show(plain);
+		return check(placed);
+	};
+}
+
+(async () => {
+	gl = canvas.getContext("webgl2", { antialias: false, preserveDrawingBuffer: true });
+	if (!gl) return say("no WebGL");
+
+	let passed = 0;
+	for (const [name, test] of Object.entries(tests)) {
+		let wrong;
+		try { wrong = test(); } catch (error) { wrong = [String(error)]; }
+		if (wrong.length) await say(`WRONG ${name}: ${wrong.slice(0, 3).join("; ")}`);
+		else passed++;
+	}
+	await say(`${passed} of ${Object.keys(tests).length} right`);
+
+	// WebKit only hands a canvas to the screen after the script has run, so the page can still stop here.
+	gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+	for (let frame = 0; frame < 60; frame++) {
+		await new Promise(requestAnimationFrame);
+		gl.clearColor(frame / 60, .6, .2, 1);
+		gl.clear(gl.COLOR_BUFFER_BIT);
+	}
+	await say(`shown for 60 frames, ${gl.isContextLost() ? "context lost" : "done"}`);
+})().catch(error => say("stopped: " + error));
+</script>

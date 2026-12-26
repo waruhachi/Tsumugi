@@ -1,8 +1,4 @@
-#import <SafariServices/SafariServices.h>
-#import <UIKit/UIKit.h>
-#import <WebKit/WebKit.h>
-#import <dlfcn.h>
-#import <objc/runtime.h>
+#import "main.h"
 
 extern char *sandbox_extension_issue_file(const char *extensionClass, const char *path, uint32_t flags);
 

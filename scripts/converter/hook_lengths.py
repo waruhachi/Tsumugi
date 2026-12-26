@@ -4,7 +4,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cache import Cache
 
 NEEDED = 16
-SOURCES = ('Sources/Helper/TsumugiFunctions.x', 'Sources/Helper/TsumugiServices.x', 'Sources/Helper/TsumugiHelper.x', 'Sources/Switch/TsumugiSwitch.x', 'Sources/Switch/TsumugiBlocks.x')
+SOURCES = ('Helper/TsumugiFunctions/TsumugiFunctions.x', 'Helper/TsumugiServices/TsumugiServices.x', 'Helper/TsumugiHelper.x', 'Shared/TsumugiSwitch/TsumugiSwitch.x', 'Shared/TsumugiSwitch/TsumugiBlocks.x')
 SYSTEM = {
     'objc_getClass': 'libobjc.A.dylib', 'objc_getRequiredClass': 'libobjc.A.dylib', 'objc_lookUpClass': 'libobjc.A.dylib', 'objc_getMetaClass': 'libobjc.A.dylib', 'class_getInstanceMethod': 'libobjc.A.dylib',
     'class_getClassMethod': 'libobjc.A.dylib', 'class_getMethodImplementation': 'libobjc.A.dylib', 'class_addMethod': 'libobjc.A.dylib',

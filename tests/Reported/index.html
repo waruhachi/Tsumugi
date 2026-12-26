@@ -1,0 +1,56 @@
+<!doctype html><meta name="viewport" content="width=device-width"><body style="font:15px -apple-system;padding:20px"><pre id="out" style="white-space:pre-wrap"></pre><script>
+const say = line => { out.textContent += line + "\n"; return fetch("/report", { method: "POST", body: line }); };
+const headers = async () => (await fetch("/headers?" + Math.random())).json();
+
+// One pixel wide pictures.
+const samples = {
+	"image/webp": "UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAwA0JaQAA3AA/vuUAAA=",
+	"image/jxl": "/woIELASCAgQAFwASxLFgkWAHL0xqnCBCV0qDp901Te/5QM=",
+};
+
+const show = source => new Promise(done => {
+	const image = new Image();
+	image.onload = () => done(image.naturalWidth > 0);
+	image.onerror = () => done(false);
+	image.src = source;
+});
+
+// What <picture> takes when a type is offered next to a plain picture.
+const chosen = type => new Promise(done => {
+	const picture = document.createElement("picture"), source = document.createElement("source"), image = new Image();
+	Object.assign(source, { type, srcset: "/headers?offered" });
+	picture.append(source, image);
+	document.body.append(picture);
+	image.src = "small.png";
+	setTimeout(() => done(image.currentSrc.includes("offered")), 500);
+});
+
+const inWorker = () => new Promise((done, fail) => {
+	const worker = new Worker(URL.createObjectURL(new Blob(["postMessage(navigator.userAgent)"])));
+	worker.onmessage = event => done(event.data);
+	worker.onerror = () => fail(new Error("worker failed"));
+	setTimeout(() => fail(new Error("worker didn't answer")), 5000);
+});
+
+(async () => {
+	const agent = navigator.userAgent, sent = await headers();
+	await say(agent);
+	await say(`header ${sent["User-Agent"] == agent ? "matches" : sent["User-Agent"]}`);
+	await say(`worker ${await inWorker().then(text => text == agent ? "matches" : text, String)}`);
+	await say(`platform ${navigator.platform}, appVersion ${agent.endsWith(navigator.appVersion) ? "matches" : navigator.appVersion}`);
+
+	await say(`${innerWidth == outerWidth ? "ok" : "WRONG"} page is ${innerWidth} wide in a window of ${outerWidth}`);
+
+	await show("/headers?picture");
+	const accepted = (await headers())["Picture-Accept"];
+	await say(`pictures accept ${accepted}`);
+
+	const shown = { "image/avif": await show("plain420.avif"), "image/webp": await show("data:image/webp;base64," + samples["image/webp"]), "image/jxl": await show("data:image/jxl;base64," + samples["image/jxl"]) };
+	for (const [type, works] of Object.entries(shown)) {
+		const offered = accepted.includes(type), taken = await chosen(type);
+		await say(`${offered == works && taken == works ? "ok" : "WRONG"} ${type}: shown ${works}, asked for ${offered}, taken ${taken}`);
+	}
+
+	await say("done");
+})().catch(error => say("stopped: " + error));
+</script>

@@ -8,8 +8,13 @@
  "extra_deps": [
   "@loader_path/TsumugiOld.dylib"
  ],
+ "texts": {
+  "image/avif": "image/avi-",
+  "image/avif,": "image/jpeg,"
+ },
  "import_renames": {
   "_mach_port_get_refs": "_TsumugiPortReferences",
+  "__ZN7WebCore21ViewportConfiguration17setViewLayoutSizeERKNS_9FloatSizeEONSt3__18optionalIdEES7_": "_TsumugiSetViewLayoutSize",
   "_OBJC_CLASS_$_APSURLTokenInfo": "_OBJC_CLASS_$_TsumugiMissingClass",
   "_OBJC_CLASS_$_ASDInstallWebAttributionParamsConfig": "_OBJC_CLASS_$_TsumugiMissingClass",
   "_OBJC_CLASS_$_NSPresentationIntent": "_OBJC_CLASS_$_TsumugiMissingClass",
@@ -22,7 +27,6 @@
   "_FPFontCreateFontsFromData": "_TsumugiFontsFromData",
   "_objc_getClass": "_TsumugiFindClass",
   "_objc_lookUpClass": "_TsumugiLookUpClass",
-  "_dlsym": "_TsumugiFindSymbol",
   "_CFBundleCopyLocalizedString": "_TsumugiLocalizedString"
  },
  "extra_exports": {

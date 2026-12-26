@@ -1338,6 +1338,10 @@ class Builder:
             if len(name) <= len(path):
                 for prefix in (b'\0', b'softlink:r:path:'):
                     tbuf = tbuf.replace(prefix + path + b'\0', prefix + name.ljust(len(path) + 1, b'\0'))
+        for old, new in self.texts.items():
+            if len(old) != len(new):
+                raise ValueError('%s and %s differ in length' % (old, new))
+            tbuf = tbuf.replace(b'\0%s\0' % old.encode(), b'\0%s\0' % new.encode())
         tsects = [dict(x) for x in text.sections]
         for x in tsects:
             t = x['flags'] & 0xFF
@@ -2078,6 +2082,7 @@ def main():
         b.minimum = int(cfg['minimum']) << 16
         b.class_renames = cfg.get('class_renames', {})
         b.import_renames = cfg.get('import_renames', {})
+        b.texts = cfg.get('texts', {})
         b.hidden_exports = set(cfg.get('hidden_exports', []))
         b.disabled = [(function_address(c, cfg['cache'], job['path'], symbol), DISABLED[result]) for symbol, result in job.get('disabled_functions', {}).items()]
         b.named_functions = {name: function_address(c, cfg['cache'], job['path'], symbol) for name, symbol in job.get('named_functions', {}).items()}
