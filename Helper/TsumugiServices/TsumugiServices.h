@@ -2,7 +2,8 @@
 
 #import <Foundation/Foundation.h>
 #import <mach/mach.h>
-#import <xpc/xpc.h>
+
+#import "../TsumugiXPC.h"
 
 extern kern_return_t bootstrap_look_up(mach_port_t bootstrap, const char *name, mach_port_t *service);
 extern kern_return_t bootstrap_look_up2(mach_port_t bootstrap, const char *name, mach_port_t *service, pid_t target, uint64_t flags);

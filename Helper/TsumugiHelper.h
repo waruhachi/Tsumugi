@@ -1,6 +1,5 @@
 #import <Foundation/Foundation.h>
 #import <dlfcn.h>
-#import <xpc/xpc.h>
 
 #import "../Shared/TsumugiSettings/TsumugiFolder.h"
 #import "../Shared/TsumugiSwitch/TsumugiBlocks.h"
@@ -8,5 +7,6 @@
 #import "TsumugiDecoding/TsumugiDecoding.h"
 #import "TsumugiFunctions/TsumugiFunctions.h"
 #import "TsumugiServices/TsumugiServices.h"
+#import "TsumugiXPC.h"
 
 extern xpc_object_t xpc_copy_bootstrap(void);
