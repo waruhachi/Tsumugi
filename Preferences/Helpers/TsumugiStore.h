@@ -6,12 +6,12 @@
 #import <sys/wait.h>
 #import <unistd.h>
 
-#import "../../Sources/Settings/TsumugiFolder.h"
+#import "../../Shared/TsumugiSettings/TsumugiFolder.h"
 
 // The settings live in a file that only root can change, so saving goes through tsumugi-settings.
 NSDictionary<NSString *, id> *TsumugiStoredSettings(void);
 
 // A value of nil goes back to the standard one.
-BOOL TsumugiStore(NSString *key, id value);
+TsumugiAnswer TsumugiStore(NSString *key, id value);
 
-BOOL TsumugiResetStore(void);
+TsumugiAnswer TsumugiResetStore(void);

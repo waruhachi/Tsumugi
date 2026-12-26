@@ -1,6 +1,8 @@
 #pragma once
 
-#import "TsumugiChoiceListController.h"
+#import <Preferences/PSTableCell.h>
 
-@interface TsumugiCompilerListController : TsumugiChoiceListController
+#import "TsumugiListController.h"
+
+@interface TsumugiCompilerListController : TsumugiListController
 @end

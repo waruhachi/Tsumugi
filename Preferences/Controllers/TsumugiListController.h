@@ -16,7 +16,7 @@
 - (NSNumber *)readSwitch:(PSSpecifier *)specifier;
 - (void)setSwitch:(NSNumber *)value specifier:(PSSpecifier *)specifier;
 - (void)store:(id)value forKey:(NSString *)key;
-- (void)showFailure;
+- (void)showFailure:(TsumugiAnswer)answer;
 
 // Takes the names of the texts. Cancelling reads the settings again, so a switch goes back.
 - (void)askWithTitle:(NSString *)title message:(NSString *)message action:(NSString *)action cancel:(NSString *)cancel then:(void (^)(void))then;

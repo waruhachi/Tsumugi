@@ -42,11 +42,12 @@
 }
 
 - (void)store:(id)value forKey:(NSString *)key {
-	if (!TsumugiStore(key, value)) [self showFailure];
+	TsumugiAnswer answer = TsumugiStore(key, value);
+	if (answer) [self showFailure:answer];
 }
 
-- (void)showFailure {
-	UIAlertController *alert = [UIAlertController alertControllerWithTitle:TsumugiText(@"failure.title") message:TsumugiText(@"failure.message") preferredStyle:UIAlertControllerStyleAlert];
+- (void)showFailure:(TsumugiAnswer)answer {
+	UIAlertController *alert = [UIAlertController alertControllerWithTitle:TsumugiText(@"failure.title") message:[NSString stringWithFormat:TsumugiText(@"failure.message"), answer] preferredStyle:UIAlertControllerStyleAlert];
 	[alert addAction:[UIAlertAction actionWithTitle:TsumugiText(@"common.ok") style:UIAlertActionStyleDefault handler:nil]];
 	[self presentViewController:alert animated:YES completion:nil];
 	[self reloadSpecifiers];
