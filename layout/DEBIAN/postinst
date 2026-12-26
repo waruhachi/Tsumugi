@@ -20,6 +20,9 @@ for root in "" /var/jb; do
 		rm -rf "$root/usr/lib/tsumugi/$unused"
 	fi
 
+	# Older versions had settings that are gone now.
+	[ -f "$root/usr/lib/tsumugi/Settings.plist" ] && "$root/usr/libexec/tsumugi-settings" refresh
+
 	break
 done
 

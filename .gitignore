@@ -1,7 +1,13 @@
-.theos/
-build/
-packages/
-Inputs/
-__pycache__/
-*.log
+.theos
+.vscode
 .DS_Store
+__pycache__
+*.log
+
+/build
+/packages
+# Apple's libraries, which can't be shared here.
+/Inputs
+
+# Holds paths from one Mac.
+/.clangd

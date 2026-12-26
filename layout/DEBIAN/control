@@ -1,0 +1,9 @@
+Package: moe.waru.tsumugi
+Name: Tsumugi
+Version: 1.0.0~rc.2
+Architecture: iphoneos-arm
+Description: A modern WebKit for older versions of iOS
+Maintainer: waruhachi
+Author: waruhachi
+Section: Tweaks
+Depends: firmware (>= 14.0), firmware (<< 17.7), mobilesubstrate (>= 0.9.5000), preferenceloader
