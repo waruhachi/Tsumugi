@@ -9,4 +9,4 @@ The GPL in `LICENSE` covers the code in this repository. The packages in Release
 | `TsumugiWebRTC` | [WebRTC](https://webrtc.org) | [BSD](https://github.com/WebKit/WebKit/blob/main/Source/ThirdParty/libwebrtc/Source/webrtc/LICENSE) |
 | `TsumugiBrowserEngineCore` | iOS | Apple's |
 
-The LGPL is in [Licenses/LGPL-2.1.txt](Licenses/LGPL-2.1.txt). Apple publishes the source of WebKit's open parts for each iOS version at [opensource.apple.com](https://opensource.apple.com/releases/) and in the [WebKit repository](https://github.com/WebKit/WebKit/tags). The changes Tsumugi makes to the libraries are in `Converter`, and `scripts/libraries.sh` repeats them.
+The LGPL is in [licenses/LGPL-2.1.txt](licenses/LGPL-2.1.txt). Apple publishes the source of WebKit's open parts for each iOS version at [opensource.apple.com](https://opensource.apple.com/releases/) and in the [WebKit repository](https://github.com/WebKit/WebKit/tags). The changes Tsumugi makes to the libraries are in `scripts/converter`, and `scripts/libraries.sh` repeats them.

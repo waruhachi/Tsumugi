@@ -1,0 +1,111 @@
+{
+  "features": [
+    "refractivity"
+  ],
+  "fill-specializations": [
+    {
+      "value": "automatic"
+    },
+    {
+      "appearance": "dark",
+      "value": "automatic"
+    }
+  ],
+  "groups": [
+    {
+      "blur-material": null,
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Refresh.png",
+          "name": "Refresh"
+        },
+        {
+          "glass": true,
+          "image-name": "Needle.png",
+          "name": "Needle"
+        }
+      ],
+      "name": "Symbol",
+      "refractivity": {
+        "depth": 0.12,
+        "enabled": true,
+        "strength": 0.35
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.12
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.08
+      }
+    },
+    {
+      "blur-material": null,
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Cover.png",
+          "name": "Cover"
+        }
+      ],
+      "name": "Cover",
+      "refractivity": {
+        "depth": 0.12,
+        "enabled": true,
+        "strength": 0.35
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.12
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.08
+      }
+    },
+    {
+      "blur-material": null,
+      "layers": [
+        {
+          "glass": true,
+          "image-name": "Slab-Blue.png",
+          "name": "Slab-Blue"
+        },
+        {
+          "glass": true,
+          "image-name": "Slab-Middle.png",
+          "name": "Slab-Middle"
+        },
+        {
+          "glass": true,
+          "image-name": "Slab-Bottom.png",
+          "name": "Slab-Bottom"
+        }
+      ],
+      "name": "Slabs",
+      "refractivity": {
+        "depth": 0.12,
+        "enabled": true,
+        "strength": 0.35
+      },
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.12
+      },
+      "specular": true,
+      "translucency": {
+        "enabled": true,
+        "value": 0.08
+      }
+    }
+  ],
+  "supported-platforms": {
+    "squares": [
+      "iOS"
+    ]
+  }
+}
