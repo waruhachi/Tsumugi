@@ -1,6 +1,6 @@
 # Building
 
-You need [Theos](https://theos.dev), [uv](https://docs.astral.sh/uv/) and these files in `Inputs/`. They are Apple's, so they aren't in the repository.
+You need [this fork of Theos](https://github.com/waruhachi/theos), which has RootHide support and the XPC headers, [uv](https://docs.astral.sh/uv/) and these files in `Inputs/`. They are Apple's, so they aren't in the repository.
 
 - `WebKit-arm64/` and `WebKit-arm64e/`: the shared caches from iPadOS 17.7.12 (21H472, iPad7,5) and iOS 17.7.2 (21H221, iPhone11,8). 17.7.2 only comes as an update file, so `ipsw ota extract --cryptex system` takes the libraries out of it.
 - `20D67-arm64e/`: the shared cache from iOS 16.3.1, used to check class sizes.
