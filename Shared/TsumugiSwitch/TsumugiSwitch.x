@@ -159,6 +159,7 @@ static void TsumugiFindNames(void) {
 BOOL TsumugiSwitchStart(const char *directory, NSArray<NSString *> *frameworks, void (^found)(void)) {
 	if (!TsumugiPrepareClasses(directory, frameworks)) return NO;
 
+	TsumugiKeepFormObjects();
 	TsumugiSwitchLoadedImages(found);
 	TsumugiAddRemovedMethods();
 	TsumugiFindNames();

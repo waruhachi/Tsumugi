@@ -6,6 +6,7 @@
 
 #import "TsumugiClasses.h"
 #import "TsumugiFirstUse.h"
+#import "TsumugiForms.h"
 #import "TsumugiReport.h"
 
 #define TSUMUGI_WEBKIT @"/System/Library/Frameworks/WebKit.framework/WebKit"
