@@ -16,7 +16,11 @@ static void TsumugiPrepareSystemMainThread(void) {
 }
 
 static BOOL TsumugiIsSafari(void) {
-	return [@[@"com.apple.mobilesafari", @"com.apple.SafariViewService"] containsObject:NSBundle.mainBundle.bundleIdentifier];
+	return [NSBundle.mainBundle.bundleIdentifier isEqualToString:@"com.apple.mobilesafari"];
+}
+
+static BOOL TsumugiIsSafariSheet(void) {
+	return [NSBundle.mainBundle.bundleIdentifier isEqualToString:@"com.apple.SafariViewService"];
 }
 
 // Installed apps sit in a folder named by a UUID. The jailbreak's own apps, its package manager included, keep iOS's WebKit so a fault here can't get in the way of removing the tweak.
@@ -31,8 +35,15 @@ static BOOL TsumugiIsInstalledApp(void) {
 %ctor {
 	@autoreleasepool {
 		BOOL safari = TsumugiIsSafari();
-		if (!safari && !TsumugiIsInstalledApp()) return;
-		if (!TsumugiIsNeeded() || TsumugiIsBlocked() || !TsumugiHasLibraries() || !TsumugiIsEnabled()) return;
+		BOOL safariSheet = TsumugiIsSafariSheet();
+		if (!safari && !safariSheet && !TsumugiIsInstalledApp()) return;
+		if (!TsumugiIsNeeded() || !TsumugiIsEnabled()) return;
+
+		TsumugiProblem problem = TsumugiFindProblem();
+		if (problem) {
+			if (safari) TsumugiShowNotice(problem);
+			return;
+		}
 
 		TsumugiReportPrepare();
 		TsumugiReport(@"start");
@@ -42,11 +53,13 @@ static BOOL TsumugiIsInstalledApp(void) {
 
 		TsumugiSupportNewBlocks();
 
-		if (safari) {
+		if (safari || safariSheet) {
 			BOOL switched = TsumugiSwitchStart(TsumugiLibraryFolder(), @[TSUMUGI_WEBKIT], nil);
 			if (switched) {
 				TsumugiPrepareSystemMainThread();
 				TsumugiShowFullScreenVideo();
+			} else if (safari) {
+				TsumugiShowNotice(TsumugiProblemFailed);
 			}
 		} else {
 			TsumugiSwitchOnFirstUse(TsumugiLibraryFolder(), TSUMUGI_WEBKIT, ^{

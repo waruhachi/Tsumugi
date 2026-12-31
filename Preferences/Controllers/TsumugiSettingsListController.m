@@ -25,7 +25,7 @@
 }
 
 - (BOOL)isAvailable:(PSSpecifier *)specifier {
-	if (!TsumugiSettingIsOn(self.settings, TSUMUGI_SETTING_ENABLED)) return NO;
+	if (TsumugiFindProblem() || !TsumugiSettingIsOn(self.settings, TSUMUGI_SETTING_ENABLED)) return NO;
 	if (![specifier.identifier isEqualToString:TSUMUGI_SETTING_WEBASSEMBLY]) return YES;
 
 	return [TsumugiShownCompiler(self.settings, self.website) isEqualToString:TSUMUGI_COMPILER_FULL];

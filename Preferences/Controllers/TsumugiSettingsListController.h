@@ -13,4 +13,7 @@
 @property (nonatomic, copy, readonly) NSArray<PSSpecifier *> *sharedRows;
 
 - (PSSpecifier *)switchWithTitle:(NSString *)title key:(NSString *)key;
+
+// What the switch shows.
+- (NSNumber *)readSwitch:(PSSpecifier *)specifier;
 @end

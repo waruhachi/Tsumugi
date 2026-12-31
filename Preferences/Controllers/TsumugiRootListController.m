@@ -10,7 +10,12 @@
 - (NSString *)enableFooter {
 	if (!TsumugiIsNeeded()) return TsumugiText(@"enable.not_needed");
 
-	return TsumugiText(TsumugiIsBlocked() ? @"enable.blocked" : @"enable.footer");
+	switch (TsumugiFindProblem()) {
+		case TsumugiProblemBlocked: return TsumugiText(@"enable.blocked");
+		case TsumugiProblemUntested: return TsumugiText(@"enable.untested");
+		case TsumugiProblemMissing: return TsumugiText(@"enable.missing");
+		default: return TsumugiText(@"enable.footer");
+	}
 }
 
 - (NSArray<PSSpecifier *> *)rows {
@@ -37,7 +42,16 @@
 }
 
 - (BOOL)isAvailable:(PSSpecifier *)specifier {
-	return [specifier.identifier isEqualToString:TSUMUGI_SETTING_ENABLED] || [super isAvailable:specifier];
+	if ([specifier.identifier isEqualToString:TSUMUGI_SETTING_ENABLED]) return !TsumugiFindProblem();
+
+	return [super isAvailable:specifier];
+}
+
+// While Tsumugi can't run, Enable shows as off. What is stored stays, so Tsumugi comes back by itself.
+- (NSNumber *)readSwitch:(PSSpecifier *)specifier {
+	if ([specifier.identifier isEqualToString:TSUMUGI_SETTING_ENABLED] && TsumugiFindProblem()) return @NO;
+
+	return [super readSwitch:specifier];
 }
 
 - (PSSpecifier *)linkToWebsite:(NSString *)website {

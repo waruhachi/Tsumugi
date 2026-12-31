@@ -5,11 +5,6 @@ BOOL TsumugiIsNeeded(void) {
 	return ![NSProcessInfo.processInfo isOperatingSystemAtLeastVersion:own];
 }
 
-BOOL TsumugiIsBlocked(void) {
-	if (@available(iOS 17, *)) return !access([TsumugiSettingsFolder() stringByAppendingPathComponent:@"Blocked"].fileSystemRepresentation, F_OK);
-	return NO;
-}
-
 BOOL TsumugiIsEnabled(void) {
 	return TsumugiSettingIsOn(TsumugiReadSettings(TsumugiSettingsFolder()), TSUMUGI_SETTING_ENABLED);
 }
@@ -32,4 +27,24 @@ const char *TsumugiLibraryFolder(void) {
 
 BOOL TsumugiHasLibraries(void) {
 	return !access([@(TsumugiLibraryFolder()) stringByAppendingPathComponent:@"TsumugiWebKit.dylib"].fileSystemRepresentation, F_OK);
+}
+
+// The installer writes the file, and its first word tells the two apart.
+static TsumugiProblem TsumugiFindInstallProblem(void) {
+	NSString *file = [TsumugiSettingsFolder() stringByAppendingPathComponent:@"Blocked"];
+	if (access(file.fileSystemRepresentation, F_OK)) return TsumugiProblemNone;
+
+	NSString *text = [NSString stringWithContentsOfFile:file encoding:NSUTF8StringEncoding error:nil];
+	return [text hasPrefix:@"untested"] ? TsumugiProblemUntested : TsumugiProblemBlocked;
+}
+
+TsumugiProblem TsumugiFindProblem(void) {
+	if (!TsumugiIsNeeded()) return TsumugiProblemNone;
+
+	if (@available(iOS 17, *)) {
+		TsumugiProblem problem = TsumugiFindInstallProblem();
+		if (problem) return problem;
+	}
+
+	return TsumugiHasLibraries() ? TsumugiProblemNone : TsumugiProblemMissing;
 }

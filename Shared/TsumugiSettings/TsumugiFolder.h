@@ -8,9 +8,6 @@
 // iOS 17.7 and later already have this WebKit or a newer one.
 BOOL TsumugiIsNeeded(void);
 
-// Set at install when the jailbreak can't load tweaks into WebKit's GPU process, which iOS 17 draws pages in.
-BOOL TsumugiIsBlocked(void);
-
 // The switch at the top of the settings. Only asked when an app starts, so an app that is open stays the way it is.
 BOOL TsumugiIsEnabled(void);
 
@@ -22,3 +19,18 @@ const char *TsumugiLibraryFolder(void);
 
 // Installing keeps only the set this iOS version needs, so after an iOS update it can be missing until Tsumugi is installed again.
 BOOL TsumugiHasLibraries(void);
+
+// Why Tsumugi can't run on an iOS version that needs it.
+typedef NS_ENUM(NSInteger, TsumugiProblem) {
+	TsumugiProblemNone,
+
+	// Found at install: iOS 17 draws pages in WebKit's GPU process, and Tsumugi couldn't load there or couldn't test it.
+	TsumugiProblemBlocked,
+	TsumugiProblemUntested,
+
+	TsumugiProblemMissing,
+	TsumugiProblemFailed,
+};
+
+// Finds everything but a failed switch, which only the app itself notices.
+TsumugiProblem TsumugiFindProblem(void);
