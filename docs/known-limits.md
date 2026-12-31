@@ -36,7 +36,8 @@ Websites are told they are on iOS 17.7.2 with Safari 17.8.1. A few things that S
 
 ## iOS 17
 
-- Tsumugi has only run in Apple's simulator with iOS 17.0.1 there, not on a real device or a later iOS 17.
-- Some jailbreaks can't load tweaks into the part of WebKit that draws pages. Tsumugi then stays off, and Settings > Tsumugi says so under Enable.
+- With Dopamine, regular or RootHide, Tsumugi stays off for now. iOS 17 draws pages in a separate process that only runs code from iOS's own folders, so Dopamine can't load Tsumugi there. This is confirmed on an iPhone with iOS 17.2 and RootHide. Regular Dopamine hasn't been tried on iOS 17, but it's refused in the same way on iOS 16.7.16. Other jailbreaks haven't been tried.
+- Tsumugi checks this when you install it. If it can't load there, or if the check doesn't finish, it stays off. Safari says so once, and Settings > Tsumugi shows Enable as off, with the reason below. The installer prints what the check found and keeps it in `usr/lib/tsumugi/Blocked`.
+- Tsumugi's WebKit has only run on iOS 17 in Apple's simulator, with iOS 17.0.1. On a real device with iOS 17, only the check has run.
 - Nobody has tried the camera and microphone in web pages yet. They work on iOS 14.8 and 16.
 - A video that goes full screen before any of it has loaded stays black, as it does with Apple's own WebKit. Playing it first avoids that.
