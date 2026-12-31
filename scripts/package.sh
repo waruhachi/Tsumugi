@@ -5,6 +5,7 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 export THEOS=${THEOS:?set THEOS to the Theos folder}
 root=$PWD variant=${VARIANT:-release}
+sdk=$THEOS/sdks/iPhoneOS$(sed -n 's/.*TARGET = iphone:clang:\([^:]*\):.*/\1/p' Makefile).sdk
 work=$(mktemp -d "$root/build/package.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 mkdir -p packages
@@ -16,7 +17,7 @@ if [ $variant = release ]; then
 fi
 
 build() {
-    local scheme=$1 copy=$work/$1 log=build/package-$1-$variant.log final= deb blocks files own name engine
+    local scheme=$1 copy=$work/$1 log=build/package-$1-$variant.log final= deb blocks files own link name engine
     [ $variant = release ] && final=FINALPACKAGE=1
     mkdir -p "$copy/build"
     cp -Rc Makefile Tweak Helper Shared Support SettingsTool CheckTool Preferences layout "$copy/"
@@ -41,10 +42,16 @@ build() {
     # Every library and program, not only WebKit's: a second segment with code crashes chips since the A12.
     find "$files" -type f -exec sh -c 'file -b "$1" | grep -q Mach-O' _ {} \; -print0 | xargs -0 python3 scripts/converter/code_segment_check.py || { echo "$scheme: has code that can't run"; return 1; }
 
-    own=$(find "$files" -name 'Tsumugi.dylib' -o -name 'TsumugiHelper.dylib' -o -name 'TsumugiSupport.dylib' -o -name TsumugiPreferences -type f -o -name tsumugi-settings -o -name tsumugi-check)
-    [ "$(echo "$own" | wc -l)" -eq 7 ] || { echo "$scheme: parts missing"; return 1; }
+    own=$(find "$files" -name 'Tsumugi.dylib' -o -name 'TsumugiHelper.dylib' -o -name 'TsumugiSupport.dylib' -o -name TsumugiPreferences -type f -o -name tsumugi-settings -o -name tsumugi-check -o -name tsumugi-check-start)
+    [ "$(echo "$own" | wc -l)" -eq 8 ] || { echo "$scheme: parts missing"; return 1; }
     [ $variant != release ] || ! /usr/bin/grep -laE "TsumugiReport|TSUMUGI_REPORT|NSLog" $own || { echo "$scheme: has debug strings"; return 1; }
     [ "$(find "$files" -path '*lib/tsumugi/14/*.dylib' | wc -l)" -eq 11 ] && [ "$(find "$files" -path '*lib/tsumugi/16/*.dylib' | wc -l)" -eq 10 ] || { echo "$scheme: libraries missing"; return 1; }
+
+    # The check runs in a sandbox that keeps it from loading the jailbreak's libraries, so with one of them it can't even start.
+    for link in $(echo "$own" | /usr/bin/grep tsumugi-check | xargs otool -L | awk '/^\t/ { print $1 }' | sort -u); do
+        [ -e "$sdk${link%.dylib}.tbd" ] || { echo "$scheme: tsumugi-check links $link, which iOS doesn't have"; return 1; }
+    done
+
     dpkg-deb -c "$deb" | /usr/bin/grep -qE '^-rwsr-xr-x root/(wheel|root) .*tsumugi-settings$' || { echo "$scheme: tsumugi-settings can't save"; return 1; }
 
     # Apple's libraries lose this entry when they are taken out of the shared cache.
