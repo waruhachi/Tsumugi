@@ -39,6 +39,7 @@ CVE-2025-14174 (303614) has been used in attacks. Apple published the fix for 29
 | 313085 | CVE-2026-43732 | WebKit | Processing maliciously crafted web content may disclose sensitive user information |
 | 313175 | CVE-2026-43720 | WebCore | Processing maliciously crafted web content may lead to an unexpected Safari crash |
 | 313220 | CVE-2026-64728 | WebCore | Maliciously crafted web content may violate iframe sandboxing policy |
+| 313452 | CVE-2026-43795 | WebCore | Processing maliciously crafted web content may lead to an unexpected Safari crash |
 | 313521 | CVE-2026-64783 | WebCore | Processing maliciously crafted web content may lead to an unexpected Safari crash |
 | 313577 | CVE-2026-43715 | WebCore | Processing maliciously crafted web content may lead to memory corruption |
 | 313691 | CVE-2026-43727 | WebCore | Processing maliciously crafted web content may lead to an unexpected Safari crash |
@@ -146,7 +147,7 @@ Apple's fix for this bug stopped websites from opening Wallet passes, calendar f
 
 ## Still open
 
-Apple hasn't published the fixes for these 52, or they can't be found under the bug's number. Some may not be in iOS 17.7 at all.
+Apple hasn't published the fixes for these 51, or they can't be found under the bug's number. Some may not be in iOS 17.7 at all.
 
 | Bug | CVE | Apple's text |
 | --- | --- | --- |
@@ -171,7 +172,6 @@ Apple hasn't published the fixes for these 52, or they can't be found under the 
 | 313350 | CVE-2026-43718 | Processing maliciously crafted web content may lead to an unexpected Safari crash |
 | 313351 | CVE-2026-43717 | Processing maliciously crafted web content may lead to an unexpected Safari crash |
 | 313357 | CVE-2026-43735 | A malicious website may exfiltrate data cross-origin |
-| 313452 | CVE-2026-43795 | Processing maliciously crafted web content may lead to an unexpected Safari crash |
 | 313693 | CVE-2026-43734 | Processing maliciously crafted web content may lead to an unexpected process crash |
 | 313939 | CVE-2026-28883 | Processing maliciously crafted web content may lead to an unexpected process crash |
 | 314090 | CVE-2026-43746 | Processing maliciously crafted web content may lead to an unexpected Safari crash |
