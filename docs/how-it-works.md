@@ -2,6 +2,8 @@
 
 Apple's WebKit is a set of libraries that iOS keeps in one large file, the shared cache. Tsumugi takes the WebKit libraries out of the iOS 17.7 cache, changes them so they load as ordinary files on older versions, and gives them new names so they can sit next to iOS's own.
 
+The JavaScript engine is the exception. Tsumugi builds it from WebKit's public source, so later fixes can go straight into it.
+
 ## Library sets
 
 The package holds two sets, `14` for iOS 14 and 15 and `16` for iOS 16 and 17. Installing keeps the one your iOS version needs and deletes the other. Each set is built for arm64 and arm64e.
@@ -56,4 +58,5 @@ A rule that changes one of the three parts stores all three and leaves out the m
 | `CheckTool` | Checks at install whether an iOS 17 jailbreak can load tweaks where WebKit draws pages |
 | `scripts/converter` | Changes Apple's libraries |
 | `scripts/fixes` | Puts later security fixes into them |
+| `scripts/engine` | Builds the JavaScript engine with its later fixes |
 | `tests` | Pages and small programs that check the result |

@@ -1,8 +1,8 @@
 # The JavaScript engine
 
-WebKit's JavaScript engine is public except for a few small parts, so Tsumugi can build it from source. That makes it possible to add every fix that WebKit published for it later. [fixes.md](fixes.md) lists them.
+WebKit's JavaScript engine is public except for a few small parts, so Tsumugi can build it from source. That makes it possible to add fixes that WebKit published for it later. [fixes.md](fixes.md) lists them.
 
-The result takes the place of Apple's `TsumugiJavaScriptCore` in the packages. `ENGINE=apple scripts/libraries.sh join` puts Apple's back.
+The result takes the place of Apple's `TsumugiJavaScriptCore` in the packages. `ENGINE=apple scripts/libraries.sh join` puts Apple's in, to compare the two.
 
 ## Building
 

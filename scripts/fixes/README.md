@@ -2,7 +2,7 @@
 
 Apple kept fixing WebKit after the last iOS 17, and it publishes the changes. This folder adds them to the libraries that `scripts/converter` makes from iOS 17.7. [bugs.md](bugs.md) lists what is fixed and what is still open.
 
-Rebuilding all of WebKit isn't possible, because Apple's build has parts that aren't public. So only the functions that a fix changes are compiled, from the public source `WebKit-7618.3.11.10.5`, and put into Apple's file.
+Only the [JavaScript engine](../engine) can be built as a whole. Apple's build of the rest has parts that aren't public, so only the functions that a fix changes are compiled, from the public source `WebKit-7618.3.11.10.5`, and put into Apple's file.
 
 ## Building
 
