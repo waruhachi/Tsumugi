@@ -28,11 +28,10 @@ for root in "" /var/jb; do
 		printf '%s\nresult %s\n%s\n' "$state" "$result" "$reason" > "$blocked"
 
 		if dpkg --compare-versions "$system" ge 17; then
-			echo "On iOS 17, Tsumugi only adds website compatibility fixes for now. Its WebKit and its settings stay off. The reason:"
+			echo "Tsumugi is installed. On iOS 17, it only adds website compatibility fixes for now. Its WebKit and its settings stay off."
 		else
-			echo "Tsumugi stays off with this jailbreak. The reason:"
+			echo "Tsumugi is installed, but it stays off with this jailbreak. $reason"
 		fi
-		printf '%s\n' "$reason"
 	fi
 
 	# Each set of libraries takes about 220 MB, and only one fits this iOS version.

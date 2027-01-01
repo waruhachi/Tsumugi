@@ -37,7 +37,7 @@ You can install it on iOS 14.0 through 17.6, on rootful, rootless and roothide j
 
 Tsumugi has run on an iPad (6th generation) with iOS 14.8, an iPhone 13 with iOS 16.3.1 and an iPhone 8 with iOS 16.7.16. iOS 15.5 and 17.0.1 were only tested in Apple's simulator, which can't show everything a real device does.
 
-On iOS 17 with Dopamine, regular or RootHide, Tsumugi's WebKit stays off for now. iOS 17 draws pages in a separate process, and Dopamine can't load Tsumugi there. This is confirmed on an iPhone with iOS 17.2 and RootHide. Regular Dopamine hasn't been tried on iOS 17, but it's refused in the same way on iOS 16.7.16. That does no harm on iOS 16, because Tsumugi doesn't need that process there.
+On iOS 17 with Dopamine, regular or RootHide, Tsumugi's WebKit stays off for now. iOS 17 draws pages in a separate process, and Dopamine can't load Tsumugi there. This is confirmed with RootHide on iOS 17.2 and with regular Dopamine on iOS 17. Both refuse it on iOS 16 too, but that does no harm, because Tsumugi doesn't need that process there.
 
 Safari and your apps then keep iOS's own WebKit, and Tsumugi only adds functions that newer websites expect, such as `Promise.withResolvers`. Pages that need newer CSS still look wrong, Tsumugi's security fixes don't apply, and its settings are turned off.
 
