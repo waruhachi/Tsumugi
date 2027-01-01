@@ -2,6 +2,8 @@
 
 Many attacks on phones start in WebKit, so Tsumugi turns some of it off and fixes known bugs in the rest. This lowers the risk but doesn't remove it.
 
+On iOS 17 with Dopamine, Tsumugi's WebKit can't run for now. Safari and your apps keep iOS's own there, and nothing on this page applies to it.
+
 ## What is off
 
 - The JIT is off, and so is WebAssembly. The [README](../README.md#the-jit) explains the choices.

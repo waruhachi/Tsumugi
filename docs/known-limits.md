@@ -13,6 +13,10 @@ Websites are told they are on iOS 17.7.2 with Safari 17.8.1. A few things that S
 - An app that keeps all its pages in one WebKit process uses the same settings for all of them. A website rule can take something away there but not allow more.
 - View transitions, which Safari has from iOS 18, are on because some sites don't open without them. Pages change without the animation, and a script that animates `::view-transition` parts gets an error.
 
+## RootHide's Bootstrap
+
+- Bootstrap loads tweaks into apps, but not into WebKit's own processes, so Tsumugi's WebKit can't run with it. On iOS 15 and 16 Tsumugi stays off, and Settings > Tsumugi says so. On iOS 17.0 you get the website compatibility fixes described under iOS 17, in Safari and in the apps that are turned on in Bootstrap's app list. Nobody has tried this on a device yet.
+
 ## Up to iOS 16
 
 - WebM files with Opus or Vorbis sound don't play their sound, and Web Audio can't decode them. Sites that check first, such as YouTube, use AAC.
@@ -36,8 +40,10 @@ Websites are told they are on iOS 17.7.2 with Safari 17.8.1. A few things that S
 
 ## iOS 17
 
-- With Dopamine, regular or RootHide, Tsumugi stays off for now. iOS 17 draws pages in a separate process that only runs code from iOS's own folders, so Dopamine can't load Tsumugi there. This is confirmed on an iPhone with iOS 17.2 and RootHide. Regular Dopamine hasn't been tried on iOS 17, but it's refused in the same way on iOS 16.7.16. Other jailbreaks haven't been tried.
-- Tsumugi checks this when you install it. If it can't load there, or if the check doesn't finish, it stays off. Safari says so once, and Settings > Tsumugi shows Enable as off, with the reason below. The installer prints what the check found and keeps it in `usr/lib/tsumugi/Blocked`.
+- With Dopamine, regular or RootHide, Tsumugi's WebKit stays off for now. iOS 17 draws pages in a separate process that only runs code from iOS's own folders, so Dopamine can't load Tsumugi there. This is confirmed on an iPhone with iOS 17.2 and RootHide. Regular Dopamine hasn't been tried on iOS 17, but it's refused in the same way on iOS 16.7.16. Other jailbreaks haven't been tried.
+- Tsumugi checks this when you install it. If it can't load there, or if the check doesn't finish, you only get website compatibility fixes. Safari says so once, and Settings > Tsumugi says it below Enable. The installer prints what the check found and keeps it in `usr/lib/tsumugi/Blocked`. The check only runs at install, so if an update to your jailbreak changes this, install Tsumugi again.
+- The website compatibility fixes are a script that runs in every page and adds functions that iOS 17.0 to 17.6 may lack, such as `Promise.withResolvers` and `URL.parse`. Scripts can also use attribute names such as `@click`, which iOS 17 otherwise refuses. Pages that need newer CSS, new syntax or these functions inside a worker still don't work.
+- With only these fixes, Safari and your apps keep the WebKit of your iOS version and its known bugs. Tsumugi's settings are turned off and hidden, so the way to stop the fixes is to remove Tsumugi. An earlier version of them has run on an iPhone with iOS 17.2, this one only in Apple's simulator with iOS 17.0.1.
 - Tsumugi's WebKit has only run on iOS 17 in Apple's simulator, with iOS 17.0.1. On a real device with iOS 17, only the check has run.
 - Nobody has tried the camera and microphone in web pages yet. They work on iOS 14.8 and 16.
 - A video that goes full screen before any of it has loaded stays black, as it does with Apple's own WebKit. Playing it first avoids that.

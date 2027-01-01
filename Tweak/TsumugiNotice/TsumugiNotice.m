@@ -9,7 +9,7 @@ static const NSTimeInterval TsumugiNoticeDelay = 1;
 static NSString *TsumugiNoticeKey(TsumugiProblem problem) {
 	switch (problem) {
 		case TsumugiProblemBlocked: return @"notice.blocked";
-		case TsumugiProblemUntested: return @"notice.untested";
+		case TsumugiProblemLimited: return @"notice.limited";
 		case TsumugiProblemMissing: return @"notice.missing";
 		case TsumugiProblemFailed: return @"notice.failed";
 		case TsumugiProblemNone: return nil;
@@ -71,7 +71,7 @@ void TsumugiShowNotice(TsumugiProblem problem) {
 			[NSNotificationCenter.defaultCenter removeObserver:observer];
 			observer = nil;
 
-			UIAlertController *alert = [UIAlertController alertControllerWithTitle:[texts localizedStringForKey:@"notice.title" value:nil table:nil] message:[texts localizedStringForKey:key value:nil table:nil] preferredStyle:UIAlertControllerStyleAlert];
+			UIAlertController *alert = [UIAlertController alertControllerWithTitle:[texts localizedStringForKey:problem == TsumugiProblemLimited ? @"notice.limited_title" : @"notice.title" value:nil table:nil] message:[texts localizedStringForKey:key value:nil table:nil] preferredStyle:UIAlertControllerStyleAlert];
 			[alert addAction:[UIAlertAction actionWithTitle:[texts localizedStringForKey:@"common.ok" value:nil table:nil] style:UIAlertActionStyleDefault handler:nil]];
 			[presenter presentViewController:alert animated:YES completion:^{
 				[NSUserDefaults.standardUserDefaults setObject:record forKey:TsumugiNoticeShown];

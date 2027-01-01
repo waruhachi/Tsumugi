@@ -12,7 +12,7 @@
 
 	switch (TsumugiFindProblem()) {
 		case TsumugiProblemBlocked: return TsumugiText(@"enable.blocked");
-		case TsumugiProblemUntested: return TsumugiText(@"enable.untested");
+		case TsumugiProblemLimited: return TsumugiText(@"enable.limited");
 		case TsumugiProblemMissing: return TsumugiText(@"enable.missing");
 		default: return TsumugiText(@"enable.footer");
 	}
@@ -23,6 +23,10 @@
 		[self groupWithTitle:nil footer:[self enableFooter]],
 		[self switchWithTitle:TsumugiText(@"enable.title") key:TSUMUGI_SETTING_ENABLED],
 	]];
+
+	// Pages run in iOS's own WebKit then, so the other rows would show values that don't count, such as a JIT that is off.
+	if (TsumugiFindProblem() == TsumugiProblemLimited) return rows;
+
 	[rows addObjectsFromArray:self.sharedRows];
 
 	// Without a rule, the button gets the title that the list would have.
@@ -47,9 +51,10 @@
 	return [super isAvailable:specifier];
 }
 
-// While Tsumugi can't run, Enable shows as off. What is stored stays, so Tsumugi comes back by itself.
+// While Tsumugi can't run, Enable shows as off. On iOS 17 it still adds functions to pages, whatever is stored. What is stored stays, so everything comes back by itself.
 - (NSNumber *)readSwitch:(PSSpecifier *)specifier {
-	if ([specifier.identifier isEqualToString:TSUMUGI_SETTING_ENABLED] && TsumugiFindProblem()) return @NO;
+	TsumugiProblem problem = TsumugiFindProblem();
+	if ([specifier.identifier isEqualToString:TSUMUGI_SETTING_ENABLED] && problem) return @(problem == TsumugiProblemLimited);
 
 	return [super readSwitch:specifier];
 }

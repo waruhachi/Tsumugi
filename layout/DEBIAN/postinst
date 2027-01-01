@@ -1,5 +1,5 @@
 #!/bin/sh
-# On iOS 17, Tsumugi stays off while the Blocked file exists. Its first line is for Tsumugi, the rest is for people.
+# While the Blocked file exists, Tsumugi's WebKit stays off. On iOS 17, Tsumugi then only adds functions to pages. The text in it is for people.
 for root in "" /var/jb; do
 	check="$root/usr/libexec/tsumugi-check-start"
 	[ -x "$check" ] || continue
@@ -8,22 +8,31 @@ for root in "" /var/jb; do
 	rm -f "$blocked"
 
 	system=$(dpkg-query -W -f '${Version}' firmware 2>/dev/null)
-	if dpkg --compare-versions "$system" ge 17; then
+	state=
+	if [ -e "$root/basebin/bootstrapd" ] && [ ! -e "$root/.installed_dopamine" ]; then
+		# Pages would stay blank there, because only the app would use Tsumugi's WebKit.
+		state=refused result=bootstrap reason="RootHide Bootstrap only loads tweaks into apps, not into WebKit's own processes."
+	elif dpkg --compare-versions "$system" ge 17; then
 		reason=$("$check" 2>&1)
 		result=$?
 
 		# Only 3 means that the files were refused. A crash, for one, says nothing about them.
 		case $result in
-			0) state= ;;
-			3) state=refused step="load" ;;
-			*) state=untested step="check whether it can load" ;;
+			0) ;;
+			3) state=refused ;;
+			*) state=untested ;;
 		esac
+	fi
 
-		if [ -n "$state" ]; then
-			printf '%s\nresult %s\n%s\n' "$state" "$result" "$reason" > "$blocked"
-			echo "Tsumugi couldn't $step into the part of WebKit that draws pages on iOS 17, so it stays off. The reason:"
-			printf '%s\n' "$reason"
+	if [ -n "$state" ]; then
+		printf '%s\nresult %s\n%s\n' "$state" "$result" "$reason" > "$blocked"
+
+		if dpkg --compare-versions "$system" ge 17; then
+			echo "On iOS 17, Tsumugi only adds website compatibility fixes for now. Its WebKit and its settings stay off. The reason:"
+		else
+			echo "Tsumugi stays off with this jailbreak. The reason:"
 		fi
+		printf '%s\n' "$reason"
 	fi
 
 	# Each set of libraries takes about 220 MB, and only one fits this iOS version.

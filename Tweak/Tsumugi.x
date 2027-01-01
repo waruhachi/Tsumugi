@@ -37,9 +37,18 @@ static BOOL TsumugiIsInstalledApp(void) {
 		BOOL safari = TsumugiIsSafari();
 		BOOL safariSheet = TsumugiIsSafariSheet();
 		if (!safari && !safariSheet && !TsumugiIsInstalledApp()) return;
-		if (!TsumugiIsNeeded() || !TsumugiIsEnabled()) return;
+		if (!TsumugiIsNeeded()) return;
 
+		// The settings can't be changed then, so none of them counts.
 		TsumugiProblem problem = TsumugiFindProblem();
+		if (problem == TsumugiProblemLimited) {
+			TsumugiStartFallback();
+			if (safari) TsumugiShowNotice(problem);
+			return;
+		}
+
+		if (!TsumugiIsEnabled()) return;
+
 		if (problem) {
 			if (safari) TsumugiShowNotice(problem);
 			return;

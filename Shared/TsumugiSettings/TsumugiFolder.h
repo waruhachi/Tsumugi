@@ -20,13 +20,13 @@ const char *TsumugiLibraryFolder(void);
 // Installing keeps only the set this iOS version needs, so after an iOS update it can be missing until Tsumugi is installed again.
 BOOL TsumugiHasLibraries(void);
 
-// Why Tsumugi can't run on an iOS version that needs it.
+// Why Tsumugi's WebKit can't run on an iOS version that needs it.
 typedef NS_ENUM(NSInteger, TsumugiProblem) {
 	TsumugiProblemNone,
 
-	// Found at install: iOS 17 draws pages in WebKit's GPU process, and Tsumugi couldn't load there or couldn't test it.
+	// Found at install: WebKit's own processes don't load Tsumugi. On iOS 17, Tsumugi still adds a few functions to pages.
 	TsumugiProblemBlocked,
-	TsumugiProblemUntested,
+	TsumugiProblemLimited,
 
 	TsumugiProblemMissing,
 	TsumugiProblemFailed,

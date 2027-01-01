@@ -18,7 +18,7 @@
 
 Tsumugi gives Safari and the web views in your apps the WebKit from iOS 17.7, so newer websites work on an older iOS. Your apps need no changes.
 
-You can install it on iOS 14.0 through 17.6, on rootful, rootless and roothide jailbreaks. **On iOS 17 it stays off for now if you use Dopamine**, and nobody has tried it there with another jailbreak. [Compatibility](#compatibility) says why. Installing it needs about 600 MB of free space, and it then takes about 220 MB.
+You can install it on iOS 14.0 through 17.6, on rootful, rootless and roothide jailbreaks. **On iOS 17 with Dopamine, you only get website compatibility fixes for now**, without the newer WebKit and its security fixes. [Compatibility](#compatibility) says why. Installing it needs about 600 MB of free space, and it then takes about 220 MB.
 
 ## Features
 
@@ -37,9 +37,13 @@ You can install it on iOS 14.0 through 17.6, on rootful, rootless and roothide j
 
 Tsumugi has run on an iPad (6th generation) with iOS 14.8, an iPhone 13 with iOS 16.3.1 and an iPhone 8 with iOS 16.7.16. iOS 15.5 and 17.0.1 were only tested in Apple's simulator, which can't show everything a real device does.
 
-On iOS 17 with Dopamine, regular or RootHide, Tsumugi stays off for now. iOS 17 draws pages in a separate process, and Dopamine can't load Tsumugi there. This is confirmed on an iPhone with iOS 17.2 and RootHide. Regular Dopamine hasn't been tried on iOS 17, but it's refused in the same way on iOS 16.7.16. That does no harm on iOS 16, because Tsumugi doesn't need that process there.
+On iOS 17 with Dopamine, regular or RootHide, Tsumugi's WebKit stays off for now. iOS 17 draws pages in a separate process, and Dopamine can't load Tsumugi there. This is confirmed on an iPhone with iOS 17.2 and RootHide. Regular Dopamine hasn't been tried on iOS 17, but it's refused in the same way on iOS 16.7.16. That does no harm on iOS 16, because Tsumugi doesn't need that process there.
 
-The package checks this when you install it. If Tsumugi has to stay off, Safari shows a message once and Settings > Tsumugi gives the reason. Safari and your apps then use iOS's own WebKit.
+Safari and your apps then keep iOS's own WebKit, and Tsumugi only adds functions that newer websites expect, such as `Promise.withResolvers`. Pages that need newer CSS still look wrong, Tsumugi's security fixes don't apply, and its settings are turned off.
+
+The package checks this when you install it. If its WebKit has to stay off, Safari shows a message once and Settings > Tsumugi says so. When an update to your jailbreak fixes this, install Tsumugi again to get everything.
+
+RootHide's Bootstrap only loads tweaks into apps, so Tsumugi stays off with it on iOS 15 and 16, and only adds the same functions on iOS 17.0.
 
 If you update a device from iOS 15 or older to iOS 16 or newer, install Tsumugi again. The [known limits](docs/known-limits.md) list what doesn't work.
 
