@@ -14,6 +14,11 @@
  },
  "import_renames": {
   "_mach_port_get_refs": "_TsumugiPortReferences",
+  "_task_create_identity_token": "_TsumugiCreateIdentityToken",
+  "_kVTCompressionPropertyKey_BaseLayerFrameRateFraction": "_TsumugiBaseLayerFrameRate",
+  "_kCGColorSpaceExtendedDisplayP3": "_TsumugiExtendedDisplayP3",
+  "_kCGColorSpaceExtendedITUR_2020": "_TsumugiExtendedBT2020",
+  "_OBJC_CLASS_$_UIEventAttribution": "_OBJC_CLASS_$_TsumugiEventAttribution",
   "__ZN7WebCore21ViewportConfiguration17setViewLayoutSizeERKNS_9FloatSizeEONSt3__18optionalIdEES7_": "_TsumugiSetViewLayoutSize",
   "_OBJC_CLASS_$_APSURLTokenInfo": "_OBJC_CLASS_$_TsumugiMissingClass",
   "_OBJC_CLASS_$_ASDInstallWebAttributionParamsConfig": "_OBJC_CLASS_$_TsumugiMissingClass",

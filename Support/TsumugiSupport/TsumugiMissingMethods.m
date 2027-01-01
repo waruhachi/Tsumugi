@@ -112,6 +112,30 @@ static void TsumugiAddSafariMethods(void) {
 	});
 
 	TsumugiAddMethod(TsumugiOwnClass("WKWebView"), @"_setEventAttribution:", "v@:@", ^(id<TsumugiAttributedView> view, id attribution) { [view _setUIEventAttribution:attribution]; });
+	TsumugiAddMethod(TsumugiOwnClass("WKWebView"), @"_hasInspectorFrontend", "B@:", ^BOOL(id<TsumugiInspectedView> view) { return [view _isBeingInspected]; });
+
+	Class store = TsumugiOwnClass("WKWebsiteDataStore");
+	TsumugiAddMethod(store, @"_loadedThirdPartyDomainsFor:completionHandler:", "v@:@@?", ^(id<TsumugiLoadedDomains> object, id view, void (^completion)(NSArray<NSString *> *)) { [object _loadedSubresourceDomainsFor:view completionHandler:completion]; });
+	TsumugiAddMethod(store, @"_clearLoadedThirdPartyDomainsFor:", "v@:@", ^(id<TsumugiLoadedDomains> object, id view) { [object _clearLoadedSubresourceDomainsFor:view]; });
+
+	// The first versions of iOS 14 ask the process pool about cookies, and Safari does it at launch.
+	Class pool = TsumugiOwnClass("WKProcessPool");
+	TsumugiAddMethod(pool, @"_setCookieAcceptPolicy:", "v@:Q", ^(id object, NSHTTPCookieAcceptPolicy policy) { [[[store defaultDataStore] httpCookieStore] _setCookieAcceptPolicy:policy completionHandler:^{}]; });
+	TsumugiAddMethod(pool, @"_syncNetworkProcessCookies", "v@:", ^(id object) { [[[store defaultDataStore] httpCookieStore] _flushCookiesToDiskWithCompletionHandler:^{}]; });
+	TsumugiAddMethod(TsumugiOwnClass("_WKProcessPoolConfiguration"), @"setHSTSStorageDirectory:", "v@:@", ^(id object, NSURL *directory){});
+}
+
+// WebKit asks for these without a check, and they only came with iOS 14.5.
+static void TsumugiAddErrorAndKeyMethods(void) {
+	TsumugiAddMethod(NSError.class, @"underlyingErrors", "@@:", ^NSArray *(NSError *error) {
+		NSError *underlying = error.userInfo[NSUnderlyingErrorKey];
+		return underlying ? @[underlying] : @[];
+	});
+
+	// WebKit only reads the identifier of what it gets here, and the request has the same one.
+	Class request = objc_getClass("AVContentKeyRequest");
+	TsumugiAddMethod(request, @"contentKeySpecifier", "@@:", ^id(id object) { return object; });
+	TsumugiAddMethod(request, @"contentKey", "@@:", ^id(id object) { return nil; });
 }
 
 // Newer kinds of payment that a page can offer. Without them the sheet shows the plain total.
@@ -267,6 +291,7 @@ void TsumugiAddMissingMethods(void) {
 	TsumugiShowSuggestions();
 	TsumugiAddButtonGroupMethods();
 	TsumugiAddSafariMethods();
+	TsumugiAddErrorAndKeyMethods();
 	TsumugiAddButtonPreviewMethod();
 	TsumugiAddPreviewMethods(TsumugiOwnClass("WKActionSheetAssistant"));
 	TsumugiAddWarningMethods();

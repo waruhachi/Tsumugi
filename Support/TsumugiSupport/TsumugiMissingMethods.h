@@ -3,6 +3,7 @@
 #import <AVFoundation/AVFoundation.h>
 #import <CommonCrypto/CommonDigest.h>
 #import <UIKit/UIKit.h>
+#import <WebKit/WebKit.h>
 #import <dlfcn.h>
 #import <objc/runtime.h>
 #import <xpc/xpc.h>
@@ -55,6 +56,20 @@ typedef struct {
 
 @protocol TsumugiAttributedView
 - (void)_setUIEventAttribution:(id)attribution;
+@end
+
+@protocol TsumugiInspectedView
+- (BOOL)_isBeingInspected;
+@end
+
+@protocol TsumugiLoadedDomains
+- (void)_loadedSubresourceDomainsFor:(id)view completionHandler:(void (^)(NSArray<NSString *> *domains))completion;
+- (void)_clearLoadedSubresourceDomainsFor:(id)view;
+@end
+
+@interface WKHTTPCookieStore (TsumugiCookies)
+- (void)_setCookieAcceptPolicy:(NSHTTPCookieAcceptPolicy)policy completionHandler:(void (^)(void))completion;
+- (void)_flushCookiesToDiskWithCompletionHandler:(void (^)(void))completion;
 @end
 
 @interface NSObject (TsumugiBarcodes)
