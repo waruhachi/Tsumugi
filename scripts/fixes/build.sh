@@ -1,7 +1,7 @@
 #!/bin/bash
 # usage: build.sh [source|headers|compile|add]...   puts our fixes into the converted WebCore, WebKit and ANGLE in build/libraries; without a word it does all four steps, and it skips what is done already
 # usage: build.sh lists [LIBRARY]...   after a change to a patch: works out again which functions to replace, and checks them. The first time it compiles the whole library.
-# WEBKIT_SOURCE is a checkout of the tag to use instead of a download. FIXES_FOLDER and LIBRARIES_FOLDER replace build/fixes and build/libraries.
+# WEBKIT_SOURCE is a checkout of the tag to use instead of a download. FIXES_FOLDER and LIBRARIES_FOLDER replace build/fixes and build/libraries. CORES is how many files to compile at the same time.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 project=$(cd "$here/../.." && pwd)
@@ -10,7 +10,7 @@ tag=WebKit-7618.3.11.10.5
 work=${FIXES_FOLDER:-$project/build/fixes}
 converted=${LIBRARIES_FOLDER:-$project/build/libraries}
 products=$work/products/Release-iphoneos
-cores=$(($(sysctl -n hw.ncpu) * 3 / 4))
+cores=${CORES:-$(($(sysctl -n hw.ncpu) * 3 / 4))}
 libraries=(WebCore WebKit ANGLE)
 export FIXES_FOLDER=$work PYTHONDONTWRITEBYTECODE=1
 mkdir -p "$work/logs"
@@ -273,7 +273,7 @@ make_list() {
         more=no
         python3 "$here/tools/find_functions.py" "$library" "$work"
         for chip in arm64 arm64e; do
-            uv run --quiet --with capstone python3 "$here/tools/check_arguments.py" "$library" $chip "$work" > "$work/logs/arguments-$library-$chip.log" 2>&1 &
+            uv run --quiet --with capstone==5.0.9 python3 "$here/tools/check_arguments.py" "$library" $chip "$work" > "$work/logs/arguments-$library-$chip.log" 2>&1 &
         done
 
         # the jobs in the order they were started: %1 is arm64, %2 is arm64e

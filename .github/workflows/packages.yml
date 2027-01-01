@@ -12,29 +12,45 @@ concurrency:
     group: packages-${{ github.ref }}
     cancel-in-progress: true
 
+# Apple's files are downloaded from Apple for each run and go away with the machine. Don't keep them in a cache or an artifact.
 jobs:
     packages:
         runs-on: xcode-27
         timeout-minutes: 350
+        env:
+            CORES: 3
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   persist-credentials: false
 
-            - name: Show the machine
-              run: |
-                  sw_vers
-                  xcodebuild -version
-                  sysctl hw.ncpu hw.memsize machdep.cpu.brand_string
-                  df -h /System/Volumes/Data
-                  xcrun -f metal && xcrun metal --version || echo "no metal"
-                  xcodebuild -showComponent MetalToolchain || true
-                  xcrun -f gperf || true
-                  for tool in uv dpkg-deb ldid xz ipsw python3 brew; do command -v $tool || echo "no $tool"; done
-                  python3 --version
+            - name: Set up Theos
+              uses: waruhachi/theos-action@97afc8c6c361c8b379ee64f42c8a0e41d725ce37 # v2.6.3
+              with:
+                  theos-src: "waruhachi/theos"
+                  theos-branch: "main"
+                  sdks-src: "waruhachi/sdks"
+                  sdks-branch: "main"
 
-            - name: Download the parts from Apple
+            - name: Install tools
+              run: brew install --quiet uv dpkg
+
+            - name: Download the parts of iOS
+              run: scripts/apple.sh
+
+            - name: Build the libraries
+              run: scripts/libraries.sh
+
+            - name: Build and check the packages
+              run: scripts/package.sh
+
+            - name: Compare with release 1.0.0
+              env:
+                  GH_TOKEN: ${{ github.token }}
               run: |
-                  time scripts/apple.sh
+                  gh release download 1.0.0 --pattern '*.deb' --dir build/1.0.0
+                  for package in build/1.0.0/*.deb; do
+                      python3 scripts/compare.py "$package" "packages/$(basename "$package")" || true
+                  done
+                  shasum -a 256 packages/*.deb
                   df -h /System/Volumes/Data
-                  du -sh Inputs/*

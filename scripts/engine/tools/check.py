@@ -1,9 +1,11 @@
-"""usage: check.py ENGINES LIBRARIES INPUTS   checks that the engines fit the other libraries of the package and iOS itself"""
-import json
+"""usage: check.py ENGINES LIBRARIES   checks that the engines fit the other libraries of the package and iOS itself"""
 import os
 import re
 import subprocess
 import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../converter'))
+from exports import Exports
 
 NAME = 'TsumugiJavaScriptCore'
 
@@ -61,13 +63,13 @@ def check(system, chip, engines, libraries, known):
 
 
 def main():
-    engines, libraries, inputs = sys.argv[1:]
+    engines, libraries = sys.argv[1:]
     fine = True
     for system in '14', '16':
-        with open(f'{inputs}/exports{system}.json') as opened:
-            known = json.load(opened)
+        known = Exports(system)
         for chip in 'arm64', 'arm64e':
             fine = check(system, chip, engines, libraries, known) and fine
+        known.finish()
     sys.exit(not fine)
 
 
