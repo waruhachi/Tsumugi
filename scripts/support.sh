@@ -6,19 +6,19 @@ cd "$(dirname "$0")/.."
 headers=${THEOS:?set THEOS to the Theos folder}/vendor/include
 sdk=$(xcrun -sdk iphoneos --show-sdk-path)
 tag=$(sed -n 's/^tag=//p' scripts/fixes/build.sh)
-shaders=build/shaders/$tag.metallib
+shaders=build/shaders/$tag/angle.metallib
 warnings=(-Wall -Wextra -Wno-unused-parameter '-Wno-#warnings')
 missing=(-Wl,-U,_cccurve25519 -Wl,-U,_cced25519_make_key_pair -Wl,-U,_cced25519_make_pub -Wl,-U,_cced25519_sign -Wl,-U,_cced25519_verify -Wl,-U,_dyld_program_sdk_at_least -Wl,-U,_dyld_get_program_sdk_version -Wl,-U,_xpc_connection_get_pid -Wl,-U,_xpc_connection_set_bootstrap -Wl,-U,__CFBundleSetupXPCBootstrap -Wl,-U,_MGGetSInt32Answer)
 frameworks=(-framework Foundation -framework CFNetwork -framework CoreFoundation -framework CoreVideo -framework QuartzCore -framework UIKit)
 
 make_shaders() {
-    local source=${shaders%lib}
+    local compiler file=Source/ThirdParty/ANGLE/src/libANGLE/renderer/metal/shaders/mtl_internal_shaders_autogen.metal
     [ ! -e "$shaders" ] || return 0
-    mkdir -p build/shaders
-    curl -fsSL --retry 5 "https://raw.githubusercontent.com/WebKit/WebKit/$tag/Source/ThirdParty/ANGLE/src/libANGLE/renderer/metal/shaders/mtl_internal_shaders_autogen.metal" -o "$source"
+    curl -fsSL --retry 5 --create-dirs "https://raw.githubusercontent.com/WebKit/WebKit/$tag/$file" -o "build/shaders/$tag/$file"
 
-    # Without xcrun and SDKROOT, because those put the version of the SDK into the file.
-    env -u SDKROOT "$(xcrun -sdk iphoneos -f metal)" -target air64-apple-ios14.0 -std=ios-metal2.3 -O2 "$source" -o "$shaders"
+    # The result names the path it was given, so that is the same everywhere. SDKROOT and xcrun would put the version of the SDK into it.
+    compiler=$(xcrun -sdk iphoneos -f metal)
+    (cd "build/shaders/$tag" && env -u SDKROOT "$compiler" -target air64-apple-ios14.0 -std=ios-metal2.3 -O2 "$file" -o angle.metallib)
 }
 
 support() {

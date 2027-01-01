@@ -42,7 +42,9 @@ jobs:
               run: scripts/libraries.sh
 
             - name: Build and check the packages
-              run: scripts/package.sh
+              run: |
+                  (while sleep 60; do date; sysctl vm.swapusage; ps -Ao %cpu,rss,etime,comm -r | head -6; done) &
+                  scripts/package.sh
 
             - name: Compare with release 1.0.0
               env:
@@ -54,20 +56,3 @@ jobs:
                   done
                   shasum -a 256 packages/*.deb
                   df -h /System/Volumes/Data
-
-    # only while this is being tested: shows mistakes in the engine's build without waiting for the rest
-    engine:
-        runs-on: xcode-27
-        timeout-minutes: 350
-        env:
-            CORES: 3
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-              with:
-                  persist-credentials: false
-
-            - name: Download the source
-              run: scripts/engine/build.sh source
-
-            - name: Compile
-              run: scripts/engine/build.sh compile
