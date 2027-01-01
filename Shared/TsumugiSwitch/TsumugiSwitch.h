@@ -8,6 +8,7 @@
 #import "TsumugiFirstUse.h"
 #import "TsumugiForms.h"
 #import "TsumugiReport.h"
+#import "TsumugiShortFunctions.h"
 
 #define TSUMUGI_WEBKIT @"/System/Library/Frameworks/WebKit.framework/WebKit"
 #define TSUMUGI_JAVASCRIPTCORE @"/System/Library/Frameworks/JavaScriptCore.framework/JavaScriptCore"
@@ -27,7 +28,7 @@
 @property (nonatomic, readonly, copy) WKFrameInfo *info;
 @end
 
-// For functions that return or branch within their first four instructions, which is too soon for a hook. They branch to a longer one in the same library that nothing uses, and that one is hooked. "original" can be NULL.
+// For functions that return or branch within their first four instructions, which is too soon for a hook. They branch to a longer one in the same library that nothing uses, and that one is hooked. "original" gets a copy of the short function, because Substitute ends the app when it is asked for one. It can be NULL.
 BOOL TsumugiHookShortFunction(void *target, void *stand, void *replacement, void **original);
 
 // "found" runs once, just before the first library that uses one of the frameworks is switched.

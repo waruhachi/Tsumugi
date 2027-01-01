@@ -10,10 +10,11 @@ You need [this fork of Theos](https://github.com/waruhachi/theos), which has Roo
 
 Set `THEOS` to the folder of that Theos, then run:
 
-    scripts/libraries.sh        # converts the libraries, adds the fixes and builds the JavaScript engine
-    scripts/test-first-use.sh   # checks the switching code on this Mac
-    scripts/test-rules.sh       # checks the settings and the website rules on this Mac
-    scripts/package.sh          # builds and checks all three packages
+    scripts/libraries.sh             # converts the libraries, adds the fixes and builds the JavaScript engine
+    scripts/test-first-use.sh        # checks the switching code on this Mac
+    scripts/test-rules.sh            # checks the settings and the website rules on this Mac
+    scripts/test-short-functions.sh  # checks the copies of short functions on this Mac
+    scripts/package.sh               # builds and checks all three packages
 
 `make` on its own compiles Tsumugi's own code without those files, but it can't make a package.
 

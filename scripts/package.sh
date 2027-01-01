@@ -11,7 +11,7 @@ trap 'rm -rf "$work"' EXIT
 mkdir -p packages
 
 if [ $variant = release ]; then
-    for test in rules first-use; do
+    for test in rules short-functions first-use; do
         scripts/test-$test.sh > "build/test-$test.log" 2>&1 || { echo "test-$test.sh failed"; tail -20 "build/test-$test.log"; exit 1; }
     done
 fi

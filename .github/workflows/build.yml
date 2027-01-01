@@ -25,6 +25,9 @@ jobs:
             - name: Check the switching code
               run: scripts/test-first-use.sh
 
+            - name: Check the copies of short functions
+              run: scripts/test-short-functions.sh
+
     build:
         runs-on: macos-latest
         strategy:
