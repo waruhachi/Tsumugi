@@ -65,13 +65,13 @@
 "jit.basic_title" = "Turn on the basic JIT?";
 
 /* Question asked before the basic JIT is turned on. */
-"jit.basic_message" = "Heavy pages run faster, and the parts of the JIT that attackers have used most stay off. It still has bugs that Apple only fixed in later iOS versions, so websites have more ways to attack this device than with the JIT off.";
+"jit.basic_message" = "Heavy pages run faster, and the parts of the JIT that attackers have used most stay off. Tsumugi includes many of Apple's later fixes, but websites still have more ways to attack this device than with the JIT off.";
 
 /* Title of the question asked before the full JIT is turned on. */
 "jit.full_title" = "Turn on the full JIT?";
 
 /* Question asked before the full JIT is turned on for every website. */
-"jit.full_message" = "The full JIT has bugs that Apple only fixed in later iOS versions. Attackers have used bugs like these to take over phones through a web page, without a tap. Turning it on here covers every app and website, including ads. If you only need it for one website, add a rule for that website instead.";
+"jit.full_message" = "Attackers have used bugs in the full JIT to take over phones through a web page, without a tap. Tsumugi includes many of Apple's later fixes, but not all of them, and new bugs turn up. Turning it on here covers every app and website, including ads. If you only need it for one website, add a rule for that website instead.";
 
 /* Button that turns the basic or the full JIT on. */
 "jit.action" = "Turn on";
@@ -146,7 +146,7 @@
 "rules.names_footer" = "When this is off, the rule only covers %@, with or without www. Anything the rule turns off stays off on subdomains either way.";
 
 /* Question asked before the full JIT is turned on for one website. */
-"rules.full_message" = "The full JIT has bugs that Apple only fixed in later iOS versions. Attackers have used bugs like these to take over phones through a web page, without a tap. Ads and everything else on this website get it too, so only turn it on for a website you trust.";
+"rules.full_message" = "Attackers have used bugs in the full JIT to take over phones through a web page, without a tap. Tsumugi includes many of Apple's later fixes, but not all of them, and new bugs turn up. Ads and everything else on this website get it too, so only turn it on for a website you trust.";
 
 /* Button that deletes one rule. */
 "rules.delete" = "Delete rule";
