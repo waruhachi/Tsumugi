@@ -138,6 +138,13 @@ static void TsumugiAddErrorAndKeyMethods(void) {
 	TsumugiAddMethod(request, @"contentKey", "@@:", ^id(id object) { return nil; });
 }
 
+// For a protected video, WebKit asks for this kind of session without a check, and it only came with iOS 16.1. The usual kind takes its place.
+static void TsumugiAddKeySessionMethod(void) {
+	TsumugiAddMethod(object_getClass(objc_getClass("AVContentKeySession")), @"contentKeySessionWithLegacyWebKitCompatibilityModeAndKeySystem:storageDirectoryAtURL:", "@@:@@", ^id(Class session, AVContentKeySystem system, NSURL *storage) {
+		return storage ? [session contentKeySessionWithKeySystem:system storageDirectoryAtURL:storage] : [session contentKeySessionWithKeySystem:system];
+	});
+}
+
 // Newer kinds of payment that a page can offer. Without them the sheet shows the plain total.
 static void TsumugiAddPaymentMethods(void) {
 	for (NSString *name in @[@"PKPaymentRequest", @"PKPaymentRequestUpdate", @"PKPaymentAuthorizationResult"]) {
@@ -292,6 +299,7 @@ void TsumugiAddMissingMethods(void) {
 	TsumugiAddButtonGroupMethods();
 	TsumugiAddSafariMethods();
 	TsumugiAddErrorAndKeyMethods();
+	TsumugiAddKeySessionMethod();
 	TsumugiAddButtonPreviewMethod();
 	TsumugiAddPreviewMethods(TsumugiOwnClass("WKActionSheetAssistant"));
 	TsumugiAddWarningMethods();
