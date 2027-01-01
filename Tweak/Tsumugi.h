@@ -1,5 +1,7 @@
 #pragma once
 
+void TsumugiStartCacheCompatibility(void);
+
 #import <Foundation/Foundation.h>
 
 #import "../Shared/TsumugiSettings/TsumugiFolder.h"

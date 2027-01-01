@@ -72,6 +72,7 @@ static BOOL TsumugiIsInstalledApp(void) {
 			}
 		} else {
 			TsumugiSwitchOnFirstUse(TsumugiLibraryFolder(), TSUMUGI_WEBKIT, ^{
+				TsumugiStartCacheCompatibility();
 				TsumugiPrepareSystemMainThread();
 				TsumugiShowFullScreenVideo();
 			});
