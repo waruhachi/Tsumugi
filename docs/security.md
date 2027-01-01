@@ -16,7 +16,7 @@ Most of the libraries come from the last iOS 17 for each chip type: 17.7.12 for 
 - The engine has 126 later fixes for memory and type errors. 35 of them are for bugs that Apple's notes name and that iOS 17.7 never got fixes for. Another 187 changes stop crashes and wrong results.
 - Of the 94 bugs outside the JavaScript engine that Apple fixed after iOS 17.7.2 and that have a public fix, 59 are fixed. 28 aren't in iOS 17.7, and 6 can't be reached there. WebKit removed the fix for the last one again, because it broke websites and didn't add security.
 - Newer chips also get nine fixes from iPadOS 17.7.6 to 17.7.9. Attackers have used two of these bugs, CVE-2025-24201 and CVE-2025-6558.
-- CVE-2025-14174 is fixed on every chip. Attackers have used that one too.
+- CVE-2025-14174 and CVE-2025-43529 are fixed on every chip. Attackers have used both. The second one is in the full JIT.
 
 There is one list for [the engine](../scripts/engine/fixes.md) and one for [everything else](../scripts/fixes/bugs.md). [scripts/engine](../scripts/engine) and [scripts/fixes](../scripts/fixes) have the source of every change.
 
@@ -24,6 +24,7 @@ There is one list for [the engine](../scripts/engine/fixes.md) and one for [ever
 
 - The engine has bugs that nobody has published yet, and some later changes don't fit this version. With the JIT off, a page can't reach the ones in the JIT.
 - 51 bugs that Apple has listed for WebKit have no public fix, so they are still open.
+- iOS's own code still reads pictures, PDFs, fonts, sound and most video. Websites can reach old bugs there, and Tsumugi can't fix those.
 - A page process may still create memory that it can run code from, also with the JIT off.
 
 ## Website rules

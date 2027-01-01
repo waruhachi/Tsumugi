@@ -81,4 +81,4 @@ You can read [how Tsumugi works](docs/how-it-works.md) or [build it yourself](do
 
 ## Download
 
-Tsumugi is free. Once a version is released, you can download it from [GitHub](https://github.com/waruhachi/Tsumugi/releases).
+Tsumugi is free. You can download it from [GitHub](https://github.com/waruhachi/Tsumugi/releases).
