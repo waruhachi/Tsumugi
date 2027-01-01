@@ -52,7 +52,8 @@ build() {
         [ -e "$sdk${link%.dylib}.tbd" ] || { echo "$scheme: tsumugi-check links $link, which iOS doesn't have"; return 1; }
     done
 
-    dpkg-deb -c "$deb" | /usr/bin/grep -qE '^-rwsr-xr-x root/(wheel|root) .*tsumugi-settings$' || { echo "$scheme: tsumugi-settings can't save"; return 1; }
+    # Not grep -q, which stops reading at the first match and makes dpkg-deb fail.
+    dpkg-deb -c "$deb" | /usr/bin/grep -E '^-rwsr-xr-x root/(wheel|root) .*tsumugi-settings$' > /dev/null || { echo "$scheme: tsumugi-settings can't save"; return 1; }
 
     # Apple's libraries lose this entry when they are taken out of the shared cache.
     engine="Apple's JavaScript engine"
