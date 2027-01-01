@@ -1,6 +1,6 @@
 #!/bin/bash
 # usage: apple.sh [arm64|arm64e]...   downloads the parts of iOS 17.7 that Tsumugi is made from into Inputs/, straight from Apple, and checks them; both chip types unless named, and it skips what is there already
-# Each chip type downloads about 1 GB and needs up to 9 GB of room while it unpacks. 5 GB of that stay.
+# Each chip type downloads about 1 GB and needs up to 9 GB of room while it unpacks. 4 GB of that stay.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)/apple
 mkdir -p "$here/../../Inputs"
