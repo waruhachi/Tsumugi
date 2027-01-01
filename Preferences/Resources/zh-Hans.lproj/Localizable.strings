@@ -13,29 +13,32 @@
 /* Shown under the first switch on iOS 17.7 and later, where Tsumugi does nothing. */
 "enable.not_needed" = "Your iOS version already has this WebKit or a newer one, so Tsumugi isn't doing anything.";
 
-/* Shown under the first switch on iOS 17 when Tsumugi can't run. The switch is off then and can't be changed. */
-"enable.blocked" = "Tsumugi isn't running. It couldn't load into the part of WebKit that draws pages on iOS 17. Safari and your apps are using the WebKit that came with your iOS version.";
+/* Shown under the first switch when Tsumugi can't run because the jailbreak only changes apps. The switch is off then and can't be changed. */
+"enable.blocked" = "Tsumugi isn't running. Your jailbreak only loads tweaks into apps, and Tsumugi has to load into WebKit too. Safari and your apps are using the WebKit that came with your iOS version.";
 
-/* Shown under the first switch on iOS 17 when the test at install couldn't run, so nobody knows whether Tsumugi would work. The switch is off then and can't be changed. */
-"enable.untested" = "Tsumugi isn't running. It couldn't check whether it can load into the part of WebKit that draws pages on iOS 17. Safari and your apps are using the WebKit that came with your iOS version.";
+/* Shown under the first switch on iOS 17 when Tsumugi can only make some websites work there. The switch is on then and can't be changed, and nothing else is on the page. */
+"enable.limited" = "On iOS 17, you only get website compatibility fixes for now. Safari and your apps still use the WebKit that came with your iOS version, without Tsumugi's security fixes, so its settings are turned off.";
 
 /* Shown under the first switch when Tsumugi can't run because files are missing, such as after an iOS update. The switch is off then and can't be changed. */
 "enable.missing" = "Tsumugi isn't running. Its files for this iOS version are missing. Install Tsumugi again to bring them back.";
 
-/* Title of a message that Safari shows once when Tsumugi can't run. The next four texts are what it can say below. */
+/* Title of a message that Safari shows once when Tsumugi can't run. The next three texts are what it can say below. */
 "notice.title" = "Tsumugi isn't running";
 
-/* Message in Safari on iOS 17. "It" is Tsumugi, from the title. */
-"notice.blocked" = "It couldn't load into the part of WebKit that draws pages on iOS 17. Safari and your apps are using the WebKit that came with your iOS version.";
-
-/* Message in Safari on iOS 17 when the test at install couldn't run, so nobody knows whether Tsumugi would work. "It" is Tsumugi, from the title. */
-"notice.untested" = "It couldn't check whether it can load into the part of WebKit that draws pages on iOS 17. Safari and your apps are using the WebKit that came with your iOS version.";
+/* Message in Safari when the jailbreak only changes apps. "It" is Tsumugi, from the title. */
+"notice.blocked" = "It has to load into WebKit too, but your jailbreak only loads tweaks into apps. Safari and your apps are using the WebKit that came with your iOS version.";
 
 /* Message in Safari when files are missing, such as after an iOS update. "Its" means Tsumugi's, from the title. */
 "notice.missing" = "Its files for this iOS version are missing. Install Tsumugi again to bring them back.";
 
 /* Message in Safari when Tsumugi's WebKit is there but couldn't be loaded. "Its" means Tsumugi's, from the title. */
 "notice.failed" = "Its WebKit couldn't load in Safari, so Safari is using the one that came with your iOS version.";
+
+/* Title of a message that Safari shows once on iOS 17 when Tsumugi can only make some websites work there. The next text is the message. */
+"notice.limited_title" = "Tsumugi is limited on iOS 17";
+
+/* Message in Safari on iOS 17. */
+"notice.limited" = "You only get website compatibility fixes for now. Safari and your apps still use the WebKit that came with your iOS version, without Tsumugi's security fixes. Tsumugi's settings are turned off.";
 
 /* Header for settings that change how easily a website can attack the device. */
 "security.title" = "Security";
