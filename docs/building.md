@@ -21,6 +21,8 @@ The first run downloads the parts of WebKit's source that the fixes need and com
 
 The JavaScript engine is built from the public source as well, in `build/engine`, and needs another 2 GB. [scripts/engine](../scripts/engine) has the details. To compare the two, `ENGINE=apple scripts/libraries.sh join` puts Apple's engine in. Run `scripts/libraries.sh join` afterwards, because the packages are meant to have Tsumugi's own.
 
+For chips since the A12, the iOS 14 and 15 set also has `TsumugiCxx`, the C++ library from iOS 17.7. iOS 14 signs the function tables of C++ objects differently from iOS 15 and later, so the converted libraries crash as soon as they use an object from iOS 14's own C++ library. `scripts/converter/cxx_library.py` points them to `TsumugiCxx`.
+
 `scripts/test-app.sh Permissions` and `tests/Permissions/run.py` check on a device that a page never gets a process that may do more than its website.
 
 `scripts/page.sh` opens one of the pages in `tests` on a device and prints what it found. After a change in `scripts/fixes`, run it with `tests/Fixes`, which uses the added functions that call back into Apple's code.

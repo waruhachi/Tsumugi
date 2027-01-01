@@ -1,0 +1,23 @@
+{
+ "cache": "Inputs/WebKit-{arch}/dyld_shared_cache_{arch}",
+ "exports": "Inputs/exports14.json",
+ "minimum": "14",
+ "masks_thread_register": true,
+ "two_level": true,
+ "compact": true,
+ "deps_map": {},
+ "extra_deps": [],
+ "images": [
+  {
+   "path": "/usr/lib/libc++.1.dylib",
+   "name": "@loader_path/TsumugiCxx.dylib",
+   "out": "build/libraries/14/TsumugiCxx.{arch}.dylib"
+  }
+ ],
+ "moved_exports": {
+  "/usr/lib/libc++.1.dylib": "/usr/lib/libc++abi.dylib"
+ },
+ "extra_exports": {
+  "build/libraries/{system}/TsumugiSupport.{arch}.dylib": "@loader_path/TsumugiSupport.dylib"
+ }
+}

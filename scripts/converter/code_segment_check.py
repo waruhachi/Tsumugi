@@ -54,12 +54,17 @@ def problem(data):
     return None
 
 
-failures = 0
-for path in sys.argv[1:]:
-    with open(path, 'rb') as file:
-        found = [problem(data) for data in slices(file.read())]
-    for text in filter(None, found):
-        failures += 1
-        print(f'{path}: {text}')
+def main():
+    failures = 0
+    for path in sys.argv[1:]:
+        with open(path, 'rb') as file:
+            found = [problem(data) for data in slices(file.read())]
+        for text in filter(None, found):
+            failures += 1
+            print(f'{path}: {text}')
 
-sys.exit(failures > 0)
+    sys.exit(failures > 0)
+
+
+if __name__ == '__main__':
+    main()
