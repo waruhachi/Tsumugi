@@ -190,6 +190,7 @@ class Cache:
             self.symbols_path = path + '.symbols'
         self.mappings.sort(key=lambda m: m.addr)
         self._starts = [m.addr for m in self.mappings]
+        self.images_start = self._starts[0]
         io, ic = struct.unpack_from('<II', h, 0x1C0 if header > 0x1C0 else 0x18)
         self.images = []
         for i in range(ic):
@@ -198,6 +199,22 @@ class Cache:
             self.images.append(Image(self, p, addr))
         self.by_path = {i.path: i for i in self.images}
         self._image_index = None
+
+    def private_names(self, image):
+        """(name, address) of what the cache's separate symbols file names in this library"""
+        with open(self.symbols_path, 'rb') as opened:
+            data = mmap.mmap(opened.fileno(), 0, access=mmap.ACCESS_READ)
+        start = u64(data, 0x48)
+        table, _, strings, _, libraries, count = struct.unpack_from('<6I', data, start)
+
+        for index in range(count):
+            place, first, number = struct.unpack_from('<QII', data, start + libraries + 16 * index)
+            if place != image.addr - self.images_start:
+                continue
+            for at in range(first, first + number):
+                name, _, _, _, address = struct.unpack_from('<IBBHQ', data, start + table + 16 * at)
+                name += start + strings
+                yield data[name:data.find(b'\0', name)].decode('latin1'), address
 
     def _open(self, path, main=False):
         fd = open(path, 'rb')

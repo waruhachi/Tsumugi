@@ -9,7 +9,7 @@ on:
             - main
     pull_request:
 
-# Apple's libraries aren't in the repository, so this runs the tests that need no device, checks that Tsumugi's own code compiles and makes no package.
+# Runs the tests that need no device and checks that Tsumugi's own code compiles. packages.yml builds the packages, which takes much longer.
 jobs:
     test:
         runs-on: macos-latest

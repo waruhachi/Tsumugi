@@ -11,7 +11,6 @@ Objective-C metadata the cache builder merged into libobjc is copied back in.
 import collections
 import json
 import os
-import re
 import struct
 import subprocess
 import sys
@@ -2010,17 +2009,17 @@ DISABLED = {
 }
 
 
-def function_address(cache, path, image, symbol):
-    """Local symbols sit in the cache's separate symbols file, which ipsw reads."""
+def function_address(cache, image, symbol):
     library = cache.by_path[image]
     for name, flags, offset, other, imported in library.exports():
         if name.decode('latin1') == symbol:
             return library.addr + offset
-    out = subprocess.run(['ipsw', 'dyld', 'symaddr', path, symbol, '--image', image], capture_output=True, text=True).stdout
-    match = re.search(r'(0x[0-9a-f]+):[^\n]*__TEXT\.__text', out)
-    if not match:
-        raise ValueError('no function %s in %s' % (symbol, image))
-    return int(match[1], 16)
+
+    code = library.section('__TEXT', '__text')
+    found = {address for name, address in cache.private_names(library) if name == symbol and 0 <= address - code['addr'] < code['size']}
+    if len(found) != 1:
+        raise ValueError('%d functions %s in %s' % (len(found), symbol, image))
+    return found.pop()
 
 
 def hide_swift(data):
@@ -2089,9 +2088,9 @@ def main():
         b.import_renames = cfg.get('import_renames', {})
         b.texts = cfg.get('texts', {})
         b.hidden_exports = set(cfg.get('hidden_exports', []))
-        b.disabled = [(function_address(c, cfg['cache'], job['path'], symbol), DISABLED[result]) for symbol, result in job.get('disabled_functions', {}).items()]
+        b.disabled = [(function_address(c, job['path'], symbol), DISABLED[result]) for symbol, result in job.get('disabled_functions', {}).items()]
         b.code_room = job.get('code_room', 0)
-        b.named_functions = {name: function_address(c, cfg['cache'], job['path'], symbol) for name, symbol in job.get('named_functions', {}).items()}
+        b.named_functions = {name: function_address(c, job['path'], symbol) for name, symbol in job.get('named_functions', {}).items()}
         data = b.build()
         if b.compact:
             data, hidden = hide_swift(data)
