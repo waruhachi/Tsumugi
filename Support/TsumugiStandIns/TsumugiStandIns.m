@@ -16,7 +16,6 @@ CFStringRef TsumugiExtendedDisplayP3 = CFSTR("kCGColorSpaceExtendedDisplayP3");
 CFStringRef TsumugiExtendedBT2020 = CFSTR("kCGColorSpaceExtendedITUR_2020");
 
 const UIActivityType UIActivityTypeSharePlay = @"com.apple.UIKit.activity.SharePlay";
-NSNotificationName const _UIWindowSceneDidEndLiveResizeNotification = @"_UIWindowSceneDidEndLiveResizeNotification";
 NSNotificationName const _UIWindowSceneEnhancedWindowingModeChanged = @"_UIWindowSceneEnhancedWindowingModeChanged";
 
 // iOS 14.0 doesn't know these two color spaces. The usual ones are the same, only without colors outside their range.
