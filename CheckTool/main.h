@@ -6,7 +6,7 @@
 
 #import "../Shared/TsumugiSettings/TsumugiSettings.h"
 
-#define TSUMUGI_CHECK_PATH @"/usr/libexec/tsumugi-check"
+#define TSUMUGI_CHECK_PATH @"/usr/libexec/tsumugi/com.apple.WebKit.GPU"
 
 // The installer reads these. Anything else, such as a crash, counts as untested.
 typedef NS_ENUM(int, TsumugiCheckResult) {

@@ -42,14 +42,14 @@ build() {
     # Every library and program, not only WebKit's: a second segment with code crashes chips since the A12.
     find "$files" -type f -exec sh -c 'file -b "$1" | grep -q Mach-O' _ {} \; -print0 | xargs -0 python3 scripts/converter/code_segment_check.py || { echo "$scheme: has code that can't run"; return 1; }
 
-    own=$(find "$files" -name 'Tsumugi.dylib' -o -name 'TsumugiHelper.dylib' -o -name 'TsumugiSupport.dylib' -o -name TsumugiPreferences -type f -o -name tsumugi-settings -o -name tsumugi-check -o -name tsumugi-check-start)
+    own=$(find "$files" -name 'Tsumugi.dylib' -o -name 'TsumugiHelper.dylib' -o -name 'TsumugiSupport.dylib' -o -name TsumugiPreferences -type f -o -name tsumugi-settings -o -path '*/usr/libexec/tsumugi/com.apple.WebKit.GPU' -o -name tsumugi-check-start)
     [ "$(echo "$own" | wc -l)" -eq 8 ] || { echo "$scheme: parts missing"; return 1; }
     [ $variant != release ] || ! /usr/bin/grep -laE "TsumugiReport|TSUMUGI_REPORT|NSLog" $own || { echo "$scheme: has debug strings"; return 1; }
     [ "$(find "$files" -path '*lib/tsumugi/14/*.dylib' | wc -l)" -eq 11 ] && [ "$(find "$files" -path '*lib/tsumugi/16/*.dylib' | wc -l)" -eq 10 ] || { echo "$scheme: libraries missing"; return 1; }
 
     # The check runs in a sandbox that keeps it from loading the jailbreak's libraries, so with one of them it can't even start.
-    for link in $(echo "$own" | /usr/bin/grep tsumugi-check | xargs otool -L | awk '/^\t/ { print $1 }' | sort -u); do
-        [ -e "$sdk${link%.dylib}.tbd" ] || { echo "$scheme: tsumugi-check links $link, which iOS doesn't have"; return 1; }
+    for link in $(echo "$own" | /usr/bin/grep -E 'com.apple.WebKit.GPU$|tsumugi-check-start$' | xargs otool -L | awk '/^\t/ { print $1 }' | sort -u); do
+        [ -e "$sdk${link%.dylib}.tbd" ] || { echo "$scheme: the check links $link, which iOS doesn't have"; return 1; }
     done
 
     # Not grep -q, which stops reading at the first match and makes dpkg-deb fail.

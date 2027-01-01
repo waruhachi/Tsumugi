@@ -6,10 +6,10 @@ int main(int argc, char *argv[]) {
 	uint32_t size = sizeof(path);
 	if (_NSGetExecutablePath(path, &size) || !dirname_r(path, folder)) return EXIT_FAILURE;
 
-	strlcat(folder, "/tsumugi-check", sizeof(folder));
+	strlcat(folder, "/tsumugi/com.apple.WebKit.GPU", sizeof(folder));
 	char *arguments[] = {folder, NULL};
 	if (!setgid(TSUMUGI_MOBILE) && !setuid(TSUMUGI_MOBILE)) execv(folder, arguments);
 
-	perror("tsumugi-check couldn't be started");
+	perror("the check couldn't be started");
 	return EXIT_FAILURE;
 }
