@@ -9,3 +9,4 @@
 #import "TsumugiFallback/TsumugiFallback.h"
 #import "TsumugiFullScreen/TsumugiFullScreen.h"
 #import "TsumugiNotice/TsumugiNotice.h"
+#import "TsumugiPreferenceFunctions/TsumugiPreferenceFunctions.h"

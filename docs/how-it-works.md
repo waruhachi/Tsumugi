@@ -12,6 +12,7 @@ The package holds two sets, `14` for iOS 14 and 15 and `16` for iOS 16 and 17. I
 
 - Safari and the Safari page that apps open use the new libraries from the start.
 - An installed app keeps iOS's WebKit until it first uses a WebKit class. The new libraries are loaded then, and the class is switched over.
+- Some apps change WebKit's settings with hidden C functions. iOS's own can't work with the new objects, so the ones for eight settings, such as JavaScript and the page cache, pass the call on to the new libraries.
 - WebKit's page, network and graphics processes follow the app that started them. `TsumugiHelper` loads the matching library there.
 - App extensions, Apple's other apps and the jailbreak's own apps are left alone.
 - On iOS 17, a jailbreak that can't load tweaks into WebKit's graphics process can't run the new libraries. The installer finds that out and writes the file `Blocked`. The same apps then keep iOS's WebKit, and `TsumugiFallback` puts `Fallback.js` into their pages. It adds functions that older versions of iOS 17 lack.

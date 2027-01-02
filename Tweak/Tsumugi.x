@@ -66,6 +66,7 @@ static BOOL TsumugiIsInstalledApp(void) {
 			BOOL switched = TsumugiSwitchStart(TsumugiLibraryFolder(), @[TSUMUGI_WEBKIT], nil);
 			if (switched) {
 				TsumugiPrepareSystemMainThread();
+				TsumugiSwitchPreferenceFunctions();
 				TsumugiShowFullScreenVideo();
 			} else if (safari) {
 				TsumugiShowNotice(TsumugiProblemFailed);
@@ -73,6 +74,7 @@ static BOOL TsumugiIsInstalledApp(void) {
 		} else {
 			TsumugiSwitchOnFirstUse(TsumugiLibraryFolder(), TSUMUGI_WEBKIT, ^{
 				TsumugiPrepareSystemMainThread();
+				TsumugiSwitchPreferenceFunctions();
 				TsumugiShowFullScreenVideo();
 			});
 		}
