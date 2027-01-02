@@ -27,7 +27,7 @@ You can install it on iOS 14.0 through 17.6, on rootful, rootless and roothide j
 - Tells websites they are talking to the Safari from iOS 17.7, so they send pages made for it. Apps that set their own user agent keep it.
 - Loads its WebKit into an app only when the app first opens a web view.
 - Does nothing in the apps your device depends on: the Home Screen and Lock Screen, Settings, setup, calls, passcode and account prompts, Wallet, and your package manager.
-- Keeps app extensions on iOS's own WebKit, with the JIT off.
+- Keeps app extensions on iOS's own WebKit, with System JIT off.
 - Keeps the JavaScript JIT off, because attackers use it more than any other part of WebKit. You can turn it on in the settings.
 - Fixes 95 known bugs that iOS 17.7 never got fixes for, 35 of them in the JavaScript engine. [Security](docs/security.md) says what is still open.
 - Lets you turn WebAssembly, WebGL, voice calls and video calls on or off in Settings > Tsumugi. A switch at the top turns Tsumugi itself off.
@@ -41,7 +41,7 @@ Tsumugi has run on an iPad (6th generation) with iOS 14.8, an iPhone 11 with iOS
 
 On iOS 17 with Dopamine, regular or RootHide, Tsumugi's WebKit stays off for now. iOS 17 draws pages in a separate process, and Dopamine can't load Tsumugi there. This is confirmed with RootHide on iOS 17.2 and with regular Dopamine on iOS 17. Both refuse it on iOS 16 too, but that does no harm, because Tsumugi doesn't need that process there.
 
-Safari and your apps then keep iOS's own WebKit, and Tsumugi only adds functions that newer websites expect, such as `Promise.withResolvers`. Pages that need newer CSS still look wrong, Tsumugi's security fixes don't apply, and most of its settings are hidden. The JIT is off there too, and you can turn it on in Settings > Tsumugi.
+Safari and your apps then keep iOS's own WebKit, and Tsumugi only adds functions that newer websites expect, such as `Promise.withResolvers`. Pages that need newer CSS still look wrong, Tsumugi's security fixes don't apply, and most of its settings are hidden. System JIT is off by default, and you can turn it on in Settings > Tsumugi.
 
 The package checks this when you install it. If its WebKit has to stay off, Safari shows a message once and Settings > Tsumugi says so. When an update to your jailbreak fixes this, install Tsumugi again to get everything.
 

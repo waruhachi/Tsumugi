@@ -27,13 +27,16 @@
 
 	// Pages run in iOS's own WebKit then, so most other rows would show values that don't count.
 	BOOL limited = TsumugiFindProblem() == TsumugiProblemLimited;
-	if (!limited) [rows addObjectsFromArray:self.sharedRows];
+	if (!limited) [rows addObjectsFromArray:self.securityRows];
 
+	// Below the other security settings, this is a group without a title, so it only gets a gap.
 	[rows addObjectsFromArray:@[
-		[self groupWithTitle:TsumugiText(@"system.title") footer:TsumugiText(limited ? @"system.footer_limited" : @"system.footer")],
+		[self groupWithTitle:limited ? TsumugiText(@"security.title") : nil footer:TsumugiText(limited ? @"system.footer_limited" : @"system.footer")],
 		[self switchWithTitle:TsumugiText(@"system.jit") key:TSUMUGI_SETTING_SYSTEM_COMPILER],
 	]];
 	if (limited) return rows;
+
+	[rows addObjectsFromArray:self.websiteRows];
 
 	// Without a rule, the button gets the title that the list would have.
 	NSArray<NSString *> *websites = TsumugiStoredWebsites();

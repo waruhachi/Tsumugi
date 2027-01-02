@@ -2,7 +2,7 @@
 
 Many attacks on phones start in WebKit, so Tsumugi turns some of it off and fixes known bugs in the rest. This lowers the risk but doesn't remove it.
 
-On iOS 17 with Dopamine, Tsumugi's WebKit can't run for now. Safari and your apps keep iOS's own there. Its JIT is off by default, and nothing else on this page applies to it.
+On iOS 17 with Dopamine, Tsumugi's WebKit can't run for now. Safari and your apps keep iOS's own there. System JIT is off by default, and nothing else on this page applies to it.
 
 ## What is off
 
@@ -26,7 +26,7 @@ There is one list for [the engine](../scripts/engine/fixes.md) and one for [ever
 - The engine has bugs that nobody has published yet, and some later changes don't fit this version. With the JIT off, a page can't reach the ones in the JIT.
 - 51 bugs that Apple has listed for WebKit have no public fix, so they are still open.
 - iOS's own code still reads pictures, PDFs, fonts, sound and most video. Websites can reach old bugs there, and Tsumugi can't fix those.
-- App extensions stay on iOS's own WebKit, which has none of these fixes. Turning its JIT off takes away the part that attackers use most and fixes nothing else.
+- App extensions stay on iOS's own WebKit, which has none of these fixes. Keeping System JIT off takes away the part that attackers use most and fixes nothing else.
 - Settings, calls, Wallet and the other apps that Tsumugi leaves alone also use iOS's own WebKit, with its JIT on. They rarely show websites.
 - A page process may still create memory that it can run code from, also with the JIT off.
 

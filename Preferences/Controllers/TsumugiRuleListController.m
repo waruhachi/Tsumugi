@@ -13,7 +13,8 @@
 		[self switchWithTitle:TsumugiText(@"rules.subdomains") key:TSUMUGI_SETTING_SUBDOMAINS],
 	]];
 
-	[rows addObjectsFromArray:self.sharedRows];
+	[rows addObjectsFromArray:self.securityRows];
+	[rows addObjectsFromArray:self.websiteRows];
 	[rows addObjectsFromArray:@[
 		[self groupWithTitle:nil footer:nil],
 		[self destructiveButtonWithTitle:TsumugiText(@"rules.delete") action:@selector(askToDelete)],

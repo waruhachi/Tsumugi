@@ -16,7 +16,7 @@
 /* Shown under the first switch when Tsumugi can't run because the jailbreak only changes apps. The switch is off then and can't be changed. */
 "enable.blocked" = "Tsumugi isn't running. Your jailbreak only loads tweaks into apps, and Tsumugi has to load into WebKit too. Safari and your apps are using the WebKit that came with your iOS version.";
 
-/* Shown under the first switch on iOS 17 when Tsumugi can only make some websites work there. The switch is on then and can't be changed, and the only other setting on the page is the JIT. */
+/* Shown under the first switch on iOS 17 when Tsumugi can only make some websites work there. The switch is on then and can't be changed, and the only other setting on the page is "System JIT". */
 "enable.limited" = "On iOS 17, you only get website compatibility fixes for now. Safari and your apps still use the WebKit that came with your iOS version, without Tsumugi's security fixes.";
 
 /* Shown under the first switch when Tsumugi can't run because files are missing, such as after an iOS update. The switch is off then and can't be changed. */
@@ -43,8 +43,8 @@
 /* Title of a message that Safari shows once on iOS 17 when Tsumugi can only make some websites work there. The next text is the message. */
 "notice.limited_title" = "Tsumugi is limited on iOS 17";
 
-/* Message in Safari on iOS 17. "Settings" is the name of Apple's app. Don't translate JIT. */
-"notice.limited" = "You only get website compatibility fixes for now. Safari and your apps still use the WebKit that came with your iOS version, without Tsumugi's security fixes. Its JIT is off, and you can turn it on in Settings > Tsumugi.";
+/* Message in Safari on iOS 17. "Settings" is the name of Apple's app. "System JIT" is the name of a switch there, so use the same words as for the switch. */
+"notice.limited" = "You only get website compatibility fixes for now. Safari and your apps still use the WebKit that came with your iOS version, without Tsumugi's security fixes. System JIT is off, and you can turn it on in Settings > Tsumugi.";
 
 /* Header for settings that change how easily a website can attack the device. */
 "security.title" = "Security";
@@ -54,6 +54,15 @@
 
 /* Shown under the JIT and WebAssembly settings. "Full" is the last choice of the JIT setting. */
 "security.footer" = "WebAssembly needs the full JIT.";
+
+/* Switch below the other security settings. It is for the JIT of the WebKit that came with iOS, which app extensions use instead of Tsumugi's. Don't translate JIT. */
+"system.jit" = "System JIT";
+
+/* Shown under the switch "System JIT". "There" means in app extensions. Don't translate WebKit and WebAssembly. */
+"system.footer" = "Keep this off to stay safer where Tsumugi's WebKit can't load: in app extensions, such as those in the share sheet. Heavy pages are slower there, and WebAssembly doesn't work.";
+
+/* Shown under the switch "System JIT" on iOS 17, where every app uses the WebKit that came with iOS. Don't translate WebKit and WebAssembly. */
+"system.footer_limited" = "Keep this off to stay safer while Tsumugi's WebKit can't load on iOS 17. Heavy pages are slower, and WebAssembly doesn't work.";
 
 /* Name of a setting. The JIT is the part of WebKit that turns scripts into machine code. Don't translate JIT. */
 "jit.title" = "JavaScript JIT";
@@ -102,18 +111,6 @@
 
 /* Shown under the switches for voice and video calls. */
 "features.footer" = "Websites can't use the microphone with voice calls off, or the camera with video calls off.";
-
-/* Header above one switch for the JIT. It is about app extensions, which don't use Tsumugi's WebKit. */
-"system.title" = "iOS's own WebKit";
-
-/* Switch for the JIT in app extensions, which don't use Tsumugi's WebKit. Don't translate JIT. */
-"system.jit" = "System JIT";
-
-/* Shown under the switch "System JIT". Don't translate WebKit and WebAssembly. */
-"system.footer" = "For app extensions, such as those in the share sheet. They don't use Tsumugi's WebKit. With this off, they are harder to attack, but heavy pages are slower and WebAssembly doesn't work.";
-
-/* Shown under the switch "System JIT" on iOS 17, where every app uses iOS's own WebKit. Don't translate WebAssembly. */
-"system.footer_limited" = "With this off, Safari and your apps are harder to attack, but heavy pages are slower and WebAssembly doesn't work.";
 
 /* Header above five texts that tell websites which browser and device this is. */
 "agent.title" = "User agent";

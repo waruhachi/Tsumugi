@@ -6,11 +6,16 @@
 	return [self.specifier propertyForKey:@"website"];
 }
 
-- (NSArray<PSSpecifier *> *)sharedRows {
+- (NSArray<PSSpecifier *> *)securityRows {
 	return @[
 		[self groupWithTitle:TsumugiText(@"security.title") footer:TsumugiText(@"security.footer")],
 		[self compilerRow],
 		[self switchWithTitle:TsumugiText(@"security.webassembly") key:TSUMUGI_SETTING_WEBASSEMBLY],
+	];
+}
+
+- (NSArray<PSSpecifier *> *)websiteRows {
+	return @[
 		[self groupWithTitle:TsumugiText(@"features.title") footer:TsumugiText(@"features.footer")],
 		[self switchWithTitle:TsumugiText(@"features.webgl") key:TSUMUGI_SETTING_WEBGL],
 		[self switchWithTitle:TsumugiText(@"features.voice") key:TSUMUGI_SETTING_VOICE_CALLS],

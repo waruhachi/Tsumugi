@@ -18,7 +18,7 @@ The package holds two sets, `14` for iOS 14 and 15 and `16` for iOS 16 and 17. I
 - WebKit's page, network and graphics processes follow the app that started them. `TsumugiHelper` loads the matching library there.
 - WebKit from iOS 17 starts pages in Lockdown Mode with a page process of their own, which iOS 14 and 15 don't have. Tsumugi uses the normal one for them.
 - On iOS 16.4 to 17.3, the part of iOS that handles notifications from websites on the Home Screen only understands an older WebKit. `TsumugiSupport` translates the messages between the two. iOS may stop such a website before it has shown its notification, so `TsumugiMessages` asks for up to 20 seconds more when one starts.
-- App extensions keep iOS's WebKit. Its JIT is off there unless the settings allow it: `TsumugiSystemCompiler` adds WebKit's own switch for that to the message that starts a page's process.
+- App extensions keep iOS's WebKit. Its JIT is off there unless System JIT is on: `TsumugiSystemCompiler` adds WebKit's own switch for that to the message that starts a page's process.
 - On iOS 17, a jailbreak that can't load tweaks into WebKit's graphics process can't run the new libraries. The installer finds that out and writes the file `Blocked`. The same apps then keep iOS's WebKit, without its JIT, and `TsumugiFallback` puts `Fallback.js` into their pages. It adds functions that older versions of iOS 17 lack.
 - An app looks at the Enable switch only when it starts. An app that is open keeps the WebKit it has until you close it.
 

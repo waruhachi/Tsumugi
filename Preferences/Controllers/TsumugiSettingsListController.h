@@ -9,8 +9,10 @@
 // The website whose rule this page changes, or nil for the settings of all websites.
 @property (nonatomic, copy, readonly) NSString *website;
 
-// Security, web features and user agent.
-@property (nonatomic, copy, readonly) NSArray<PSSpecifier *> *sharedRows;
+@property (nonatomic, copy, readonly) NSArray<PSSpecifier *> *securityRows;
+
+// Web features and user agent.
+@property (nonatomic, copy, readonly) NSArray<PSSpecifier *> *websiteRows;
 
 - (PSSpecifier *)switchWithTitle:(NSString *)title key:(NSString *)key;
 
