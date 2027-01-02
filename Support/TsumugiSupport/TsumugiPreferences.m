@@ -34,6 +34,15 @@ static NSString *const TsumugiCamera = @"CaptureVideoInUIProcessEnabled";
 // Apple left this off in iOS 17 because the animation was missing. Some sites don't open without it, and what is there changes the page at once.
 static NSString *const TsumugiViewTransitions = @"ViewTransitionsEnabled";
 
+// Notes edits the notes of mail accounts on a page that expects a saved cursor to stay put. With this on, every space deletes the line. Apple fixed the page in iOS 17.
+static NSString *const TsumugiLiveSelection = @"LiveRangeSelectionEnabled";
+
+static BOOL TsumugiNeedsOldSelection(void) {
+	if (@available(iOS 17, *)) return NO;
+
+	return [NSBundle.mainBundle.bundleIdentifier isEqualToString:@"com.apple.mobilenotes"];
+}
+
 static BOOL TsumugiMustStayOff(NSString *key) {
 	// Before iOS 16 the system refuses our passkey requests, and on iOS 15 they crash the app.
 	BOOL passkeys = NO;
@@ -43,6 +52,8 @@ static BOOL TsumugiMustStayOff(NSString *key) {
 	BOOL sound = NO;
 	if (@available(iOS 17, *)) sound = YES;
 	if (!sound && [@[TsumugiOpus, TsumugiVorbis] containsObject:key]) return YES;
+
+	if ([key isEqualToString:TsumugiLiveSelection]) return TsumugiNeedsOldSelection();
 
 	if (!TsumugiUsesGPUProcess() && ([key containsString:@"GPUProcess"] || [key isEqualToString:TsumugiBlockLayerRehosting])) return YES;
 
@@ -70,7 +81,7 @@ static void TsumugiSetFeatures(id<TsumugiPreferences> preferences) {
 	if (!setValue || !createString || !release) return;
 
 	// ManagedMediaSourceEnabled: iPhones got it in iOS 17, and it accepts no format on iOS 16. Sites that find it stop using what works.
-	for (NSString *key in @[TsumugiViewTransitions, TsumugiCamera, @"ManagedMediaSourceEnabled", TsumugiBlockLayerRehosting, TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiPasskeys, TsumugiNewPasskeys, TsumugiOpus, TsumugiVorbis, @"UseGPUProcessForMediaEnabled", @"WebRTCPlatformCodecsInGPUProcessEnabled", @"UseGPUProcessForDisplayCapture", @"CaptureVideoInGPUProcessEnabled", @"CaptureAudioInGPUProcessEnabled"]) {
+	for (NSString *key in @[TsumugiViewTransitions, TsumugiCamera, @"ManagedMediaSourceEnabled", TsumugiBlockLayerRehosting, TsumugiOffscreenCanvas, TsumugiOffscreenCanvasInWorkers, TsumugiPasskeys, TsumugiNewPasskeys, TsumugiOpus, TsumugiVorbis, TsumugiLiveSelection, @"UseGPUProcessForMediaEnabled", @"WebRTCPlatformCodecsInGPUProcessEnabled", @"UseGPUProcessForDisplayCapture", @"CaptureVideoInGPUProcessEnabled", @"CaptureAudioInGPUProcessEnabled"]) {
 		BOOL on = TsumugiMustStayOn(key);
 		if (!on && !TsumugiMustStayOff(key)) continue;
 
