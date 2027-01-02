@@ -85,6 +85,8 @@
   "_objc_getClass": "_TsumugiFindClass",
   "__CFCopySystemVersionDictionary": "_TsumugiCopySystemVersion",
   "_CFBundleGetFunctionPointerForName": "_TsumugiBundleFunction",
+  "_xpc_connection_send_message": "_TsumugiSendMessage",
+  "_xpc_connection_send_message_with_reply": "_TsumugiSendMessageWithReply",
   "_xpc_connection_set_bootstrap": "_TsumugiSetBootstrap",
   "_xpc_dictionary_get_bool": "_TsumugiDictionaryBool",
   "_GL_PixelStorei": "_TsumugiPixelStorei",

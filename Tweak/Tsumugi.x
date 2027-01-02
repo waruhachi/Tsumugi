@@ -25,6 +25,12 @@ static BOOL TsumugiIsSafari(void) {
 	return [NSBundle.mainBundle.bundleIdentifier isEqualToString:@"com.apple.mobilesafari"];
 }
 
+// A website on the Home Screen is an app of its own that shows the Safari page.
+static BOOL TsumugiShowsHomeScreenWebsite(void) {
+	NSArray<NSString *> *programs = @[@"com.apple.webapp", @"com.apple.SafariViewService"];
+	return [programs containsObject:NSBundle.mainBundle.bundleIdentifier ?: @""];
+}
+
 %ctor {
 	@autoreleasepool {
 		TsumugiKind kind = TsumugiFindKind(NSBundle.mainBundle.bundleIdentifier, NSBundle.mainBundle.bundlePath);
@@ -47,6 +53,8 @@ static BOOL TsumugiIsSafari(void) {
 			if (safari) TsumugiShowNotice(problem);
 			return;
 		}
+
+		if (TsumugiShowsHomeScreenWebsite()) TsumugiWaitForMessages();
 
 		if (kind == TsumugiKindExtension) {
 			TsumugiLimitSystemCompiler();

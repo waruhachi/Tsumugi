@@ -10,6 +10,7 @@ You need a Mac with Xcode and its Metal toolchain, [this fork of Theos](https://
     scripts/test-settings-tool.sh    # checks which apps may save settings on this Mac
     scripts/test-choicy.sh           # checks when Choicy's settings keep Tsumugi off on this Mac
     scripts/test-short-functions.sh  # checks the copies of short functions on this Mac
+    scripts/test-notifications.sh    # checks the translated notification messages on this Mac
     scripts/package.sh               # builds and checks all three packages
 
 `scripts/test-first-use.sh arm64e` checks the switching code the way Safari and the page processes run it on chips since the A12. The Mac has to allow arm64e programs.

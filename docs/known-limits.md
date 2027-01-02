@@ -33,6 +33,10 @@ Websites are told they are on iOS 17.7.2 with Safari 17.8.1. A few things that S
 
 - Pages may crash when they play sound or use the microphone. Dopamine turns off the iOS check that causes this, and palera1n doesn't. Nobody has tried it yet.
 
+## iOS 16.4 to 17.3
+
+- Notifications from websites on the Home Screen were only tested on iOS 16.7.16. iOS 17 with Dopamine isn't affected, because Tsumugi's WebKit stays off there.
+
 ## Before iOS 16
 
 - AVIF pictures don't show.

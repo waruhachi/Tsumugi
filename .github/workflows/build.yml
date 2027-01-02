@@ -37,6 +37,9 @@ jobs:
             - name: Check which apps are switched
               run: scripts/test-kinds.sh
 
+            - name: Check the translated notification messages
+              run: scripts/test-notifications.sh
+
     build:
         runs-on: macos-latest
         strategy:
