@@ -7,6 +7,8 @@ on:
     push:
         tags:
             - "[0-9]*"
+        branches:
+            - github-builds
     workflow_dispatch:
         inputs:
             draft:
@@ -63,8 +65,43 @@ jobs:
             - name: Show the checksums
               run: shasum -a 256 packages/*.deb
 
+            - name: Show what every file holds
+              if: always()
+              run: python3 scripts/digests.py packages/*.deb; df -h /System/Volumes/Data
+
             - name: Put the packages into a draft release
               if: env.DRAFT == 'true'
               env:
                   GH_TOKEN: ${{ github.token }}
               run: scripts/draft.sh upload
+
+    draft-test:
+        if: github.ref == 'refs/heads/github-builds'
+        runs-on: macos-latest
+        timeout-minutes: 10
+        permissions:
+            contents: write
+        env:
+            GH_TOKEN: ${{ github.token }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: A released version is refused
+              run: "! scripts/draft.sh check"
+
+            - name: A new version gets a draft
+              run: |
+                  sed -i '' 's/^Version: .*/Version: 0.0.0~drafttest.1/' layout/DEBIAN/control
+                  mkdir -p packages
+                  for chip in arm arm64 arm64e; do echo "$chip" > "packages/moe.waru.tsumugi_0.0.0-drafttest.1_iphoneos-$chip.deb"; done
+                  scripts/draft.sh check
+                  scripts/draft.sh upload
+                  sleep 5
+                  scripts/draft.sh upload > /dev/null
+                  gh release view 0.0.0-drafttest.1 --json name,tagName,isDraft,targetCommitish,assets --jq '.name, .tagName, .isDraft, .targetCommitish, (.assets[] | .name)'
+
+            - name: Delete it again
+              if: always()
+              run: gh release delete 0.0.0-drafttest.1 --yes
