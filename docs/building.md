@@ -17,6 +17,8 @@ Set `THEOS` to the folder of that Theos, then run:
     scripts/test-short-functions.sh  # checks the copies of short functions on this Mac
     scripts/package.sh               # builds and checks all three packages
 
+`scripts/test-first-use.sh arm64e` checks the switching code the way Safari and the page processes run it on chips since the A12. The Mac has to allow arm64e programs.
+
 `make` on its own compiles Tsumugi's own code without those files, but it can't make a package.
 
 The first run downloads the parts of WebKit's source that the fixes need and compiles them with Xcode. That needs about 5 GB of free space in `build/fixes`. [scripts/fixes](../scripts/fixes) explains how they get into Apple's libraries.

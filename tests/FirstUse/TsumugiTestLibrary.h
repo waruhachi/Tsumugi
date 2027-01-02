@@ -4,10 +4,24 @@
 + (instancetype)shared;
 + (NSString *)edition;
 - (NSString *)edition;
+- (NSString *)inherited;
 @end
 
 @interface WKThing (New)
 + (NSString *)added;
+@end
+
+// For TsumugiTestHooks.m. Only the old framework has "removed", and in the new one the class has its own "inherited".
+@interface WKHooked : WKThing
++ (NSString *)kind;
+- (NSString *)greet:(NSString *)name;
+- (NSString *)swapped;
+- (NSString *)chained;
+- (NSString *)captured;
+@end
+
+@interface WKHooked (Old)
+- (NSString *)removed;
 @end
 
 @interface WKView : WKThing

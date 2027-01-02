@@ -41,6 +41,10 @@
 	return EDITION;
 }
 
+- (NSString *)inherited {
+	return EDITION @" parent";
+}
+
 #ifdef NEW
 + (NSString *)added {
 	return EDITION;
@@ -60,6 +64,40 @@ static BOOL initialized;
 - (NSString *)describe {
 	return [NSString stringWithFormat:@"%@ %@", EDITION, initialized ? @"ready" : @"NOT INITIALIZED"];
 }
+
+@end
+
+@implementation WKHooked
+
++ (NSString *)kind {
+	return EDITION @" kind";
+}
+
+- (NSString *)greet:(NSString *)name {
+	return [EDITION @" hello " stringByAppendingString:name];
+}
+
+- (NSString *)swapped {
+	return EDITION @" swapped";
+}
+
+- (NSString *)chained {
+	return EDITION @" chained";
+}
+
+- (NSString *)captured {
+	return EDITION @" captured";
+}
+
+#ifdef NEW
+- (NSString *)inherited {
+	return EDITION @" own";
+}
+#else
+- (NSString *)removed {
+	return EDITION @" removed";
+}
+#endif
 
 @end
 

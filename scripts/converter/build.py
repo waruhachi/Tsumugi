@@ -1351,9 +1351,9 @@ class Builder:
                 for prefix in (b'\0', b'softlink:r:path:'):
                     tbuf = tbuf.replace(prefix + path + b'\0', prefix + name.ljust(len(path) + 1, b'\0'))
         for old, new in self.texts.items():
-            if len(old) != len(new):
-                raise ValueError('%s and %s differ in length' % (old, new))
-            tbuf = tbuf.replace(b'\0%s\0' % old.encode(), b'\0%s\0' % new.encode())
+            if len(old) < len(new):
+                raise ValueError('%s is longer than %s' % (new, old))
+            tbuf = tbuf.replace(b'\0%s\0' % old.encode(), b'\0%s\0' % new.encode().ljust(len(old), b'\0'))
         tsects = [dict(x) for x in text.sections]
         for x in tsects:
             t = x['flags'] & 0xFF

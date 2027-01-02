@@ -4,6 +4,7 @@
 // "at once" is "late" without giving the main thread a turn first.
 // ORDER "loading" checks that a category's +load still runs when something else used the framework before it.
 // ORDER "racing" checks that classes from libraries that other threads load during the switch end up on the new framework too. MODE is the number of libraries.
+// ORDER "hooked" checks that what tweaks changed in the old framework before this one started also counts for the new one.
 // ORDER "pages" only checks that writing to a page of the shared cache leaves it writable for the libraries that share it.
 static BOOL loaded;
 
@@ -91,6 +92,38 @@ static int TsumugiCheckRacers(NSInteger count, dispatch_group_t group) {
 	return right != count;
 }
 
+static int TsumugiCheckHook(NSString *name, NSString *expected, NSString * (^call)(void)) {
+	NSString *result;
+	@try {
+		result = call();
+	}
+	@catch (NSException *exception) {
+		result = exception.reason;
+	}
+
+	BOOL passed = [result isEqual:expected];
+	printf("%s %s: %s\n", passed ? "ok  " : "FAIL", name.UTF8String, result.UTF8String);
+	return !passed;
+}
+
+static int TsumugiCheckHooks(void) {
+	WKHooked *object = [objc_getClass("WKHooked") new];
+	int failures = 0;
+
+	failures += TsumugiCheckHook(@"kind", @"tweak new kind", ^{ return [[object class] kind]; });
+	failures += TsumugiCheckHook(@"greet", @"tweak new hello you", ^{ return [object greet:@"you"]; });
+	failures += TsumugiCheckHook(@"inherited", @"tweak new own", ^{ return object.inherited; });
+	failures += TsumugiCheckHook(@"swapped", @"tweak new swapped", ^{ return object.swapped; });
+	failures += TsumugiCheckHook(@"chained", @"second first new chained", ^{ return object.chained; });
+	failures += TsumugiCheckHook(@"added", @"added to new", ^{ return object.tweakAdded; });
+
+	// These two can't be moved, so the new class keeps its own.
+	failures += TsumugiCheckHook(@"captured", @"new captured", ^{ return object.captured; });
+	failures += TsumugiCheckHook(@"removed", @"missing", ^{ return [object respondsToSelector:@selector(removed)] ? object.removed : @"missing"; });
+
+	return failures;
+}
+
 int main(int argc, char **argv) {
 	@autoreleasepool {
 		NSString *folder = @(argv[1]);
@@ -105,6 +138,10 @@ int main(int argc, char **argv) {
 		if ([@[@"linked", @"racing"] containsObject:order]) dlopen(app.fileSystemRepresentation, RTLD_NOW);
 		if ([@[@"after", @"loading"] containsObject:order]) dlopen(framework.fileSystemRepresentation, RTLD_NOW);
 
+		if ([order isEqual:@"hooked"]) {
+			for (NSString *name in @[@"Hooks", @"Hooks2"]) dlopen([folder.stringByDeletingLastPathComponent stringByAppendingPathComponent:name].fileSystemRepresentation, RTLD_NOW);
+		}
+
 		dispatch_group_t racers = dispatch_group_create();
 		TsumugiWaitForFirstUse(framework, ^BOOL {
 			loaded = YES;
@@ -113,6 +150,7 @@ int main(int argc, char **argv) {
 		});
 
 		if ([order isEqual:@"loading"]) return TsumugiCheckLoading(folder);
+		if ([order isEqual:@"hooked"]) return TsumugiCheckHooks();
 		if ([order isEqual:@"racing"]) return TsumugiCheckRacers(mode.integerValue, racers);
 
 		void *image = dlopen(app.fileSystemRepresentation, RTLD_NOW);

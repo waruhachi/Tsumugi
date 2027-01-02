@@ -4,6 +4,7 @@
 #import <objc/message.h>
 #import <objc/runtime.h>
 
+#import "TsumugiHooks.h"
 #import "TsumugiImages.h"
 #import "TsumugiReport.h"
 
