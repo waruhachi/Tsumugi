@@ -22,7 +22,10 @@
 /* Shown under the first switch when Tsumugi can't run because files are missing, such as after an iOS update. The switch is off then and can't be changed. */
 "enable.missing" = "Tsumugi isn't running. Its files for this iOS version are missing. Install Tsumugi again to bring them back.";
 
-/* Title of a message that Safari shows once when Tsumugi can't run. The next three texts are what it can say below. */
+/* Shown under the first switch when the settings of another tweak, Choicy, block Tsumugi. The switch is off then and can't be changed. "Tweak Troubleshooting" and "Fix" are buttons in Choicy, so use the words Choicy shows in your language, or the English ones if it doesn't have it. */
+"enable.choicy" = "Tsumugi isn't running. Choicy keeps it out of web pages. In Choicy, open Tweak Troubleshooting, tap Tsumugi, then Fix, and restart your apps.";
+
+/* Title of a message that Safari shows once when Tsumugi can't run. The next four texts are what it can say below. */
 "notice.title" = "Tsumugi isn't running";
 
 /* Message in Safari when the jailbreak only changes apps. "It" is Tsumugi, from the title. */
@@ -30,6 +33,9 @@
 
 /* Message in Safari when files are missing, such as after an iOS update. "Its" means Tsumugi's, from the title. */
 "notice.missing" = "Its files for this iOS version are missing. Install Tsumugi again to bring them back.";
+
+/* Message in Safari when the settings of another tweak, Choicy, block Tsumugi. "It" is Tsumugi, from the title. "Tweak Troubleshooting" and "Fix" are buttons in Choicy, so use the words Choicy shows in your language, or the English ones if it doesn't have it. */
+"notice.choicy" = "Choicy keeps it out of web pages. In Choicy, open Tweak Troubleshooting, tap Tsumugi, then Fix, and restart your apps.";
 
 /* Message in Safari when Tsumugi's WebKit is there but couldn't be loaded. "Its" means Tsumugi's, from the title. */
 "notice.failed" = "Its WebKit couldn't load in Safari, so Safari is using the one that came with your iOS version.";
