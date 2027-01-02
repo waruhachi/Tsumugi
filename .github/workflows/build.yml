@@ -31,6 +31,9 @@ jobs:
             - name: Check the switching code
               run: scripts/test-first-use.sh
 
+            - name: Check apps that read their own standard error
+              run: scripts/test-piped-errors.sh
+
             - name: Check the copies of short functions
               run: scripts/test-short-functions.sh
 
