@@ -1,0 +1,70 @@
+name: Build Packages
+
+permissions: {}
+
+# A release starts with a tag named like the version in layout/DEBIAN/control, or with "Run workflow" on GitHub. Both end in a draft release that isn't public until someone publishes it.
+on:
+    push:
+        tags:
+            - "[0-9]*"
+    workflow_dispatch:
+        inputs:
+            draft:
+                description: Put the packages into a draft release
+                type: boolean
+                default: true
+
+concurrency:
+    group: packages-${{ github.ref }}
+    cancel-in-progress: true
+
+# Apple's files are downloaded from Apple for each run and go away with the machine. Don't keep them in a cache or an artifact.
+jobs:
+    packages:
+        runs-on: xcode-27
+        timeout-minutes: 350
+        permissions:
+            contents: write
+        env:
+            CORES: 3
+            DRAFT: ${{ github.ref_type == 'tag' || inputs.draft }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+              with:
+                  persist-credentials: false
+
+            - name: Check the version
+              if: env.DRAFT == 'true'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: scripts/draft.sh check
+
+            - name: Set up Theos
+              uses: waruhachi/theos-action@97afc8c6c361c8b379ee64f42c8a0e41d725ce37 # v2.6.3
+              with:
+                  theos-src: "waruhachi/theos"
+                  theos-branch: "main"
+                  sdks-src: "waruhachi/sdks"
+                  sdks-branch: "main"
+
+            - name: Install tools
+              run: brew install --quiet uv dpkg
+
+            - name: Download the parts of iOS
+              run: scripts/apple.sh
+
+            - name: Build the libraries
+              run: scripts/libraries.sh
+
+            # Packing needs more memory than this machine has for three packages at once.
+            - name: Build and check the packages
+              run: ONE_BY_ONE=1 scripts/package.sh
+
+            - name: Show the checksums
+              run: shasum -a 256 packages/*.deb
+
+            - name: Put the packages into a draft release
+              if: env.DRAFT == 'true'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: scripts/draft.sh upload

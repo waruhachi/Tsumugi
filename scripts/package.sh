@@ -1,5 +1,5 @@
 #!/bin/bash
-# usage: [VARIANT=debug] [COMPRESSION=gzip THEOS_PLATFORM_DEB_COMPRESSION_LEVEL=1] package.sh [rootful|rootless|roothide]...   builds packages into packages/, all three unless named, and checks each one. A release runs the tests that need no device first. Needs build/universal from libraries.sh.
+# usage: [VARIANT=debug] [ONE_BY_ONE=1] [COMPRESSION=gzip THEOS_PLATFORM_DEB_COMPRESSION_LEVEL=1] package.sh [rootful|rootless|roothide]...   builds packages into packages/, all three unless named, and checks each one. A release runs the tests that need no device first. Needs build/universal from libraries.sh.
 # Theos keeps every scheme's objects in one folder, so each is built in a copy of its own.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -72,6 +72,12 @@ build() {
 
 status=0
 jobs=()
-for scheme in "${@:-rootful}" $([ $# = 0 ] && echo rootless roothide); do build "$scheme" & jobs+=($!); done
-for job in "${jobs[@]}"; do wait "$job" || status=1; done
+for scheme in "${@:-rootful}" $([ $# = 0 ] && echo rootless roothide); do
+    if [ -n "${ONE_BY_ONE:-}" ]; then
+        build "$scheme" || status=1
+    else
+        build "$scheme" & jobs+=($!)
+    fi
+done
+for job in ${jobs[@]+"${jobs[@]}"}; do wait "$job" || status=1; done
 exit $status
