@@ -5,6 +5,7 @@ You need a Mac with Xcode and its Metal toolchain, [this fork of Theos](https://
     scripts/apple.sh                 # downloads the parts of iOS 17.7 that Tsumugi is made from
     scripts/libraries.sh             # converts the libraries, adds the fixes and builds the JavaScript engine
     scripts/test-first-use.sh        # checks the switching code on this Mac
+    scripts/test-kinds.sh            # checks which apps Tsumugi works in on this Mac
     scripts/test-rules.sh            # checks the settings and the website rules on this Mac
     scripts/test-settings-tool.sh    # checks which apps may save settings on this Mac
     scripts/test-choicy.sh           # checks when Choicy's settings keep Tsumugi off on this Mac

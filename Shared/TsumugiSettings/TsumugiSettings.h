@@ -17,6 +17,9 @@
 #define TSUMUGI_SETTING_WEBASSEMBLY @"WebAssembly"
 #define TSUMUGI_SETTING_WEBGL @"WebGL"
 
+// The JIT of iOS's own WebKit: in app extensions, in apps that couldn't be switched, and in every app on iOS 17 while Tsumugi is limited there. The apps that Tsumugi leaves alone always have it.
+#define TSUMUGI_SETTING_SYSTEM_COMPILER @"SystemCompiler"
+
 // The voice part of calls and the microphone, and the picture part and the camera.
 #define TSUMUGI_SETTING_VOICE_CALLS @"VoiceCalls"
 #define TSUMUGI_SETTING_VIDEO_CALLS @"VideoCalls"
@@ -59,7 +62,7 @@ NSDictionary<NSString *, id> *TsumugiReadSettings(NSString *folder);
 NSArray<NSString *> *TsumugiIdentityKeys(void);
 NSArray<NSString *> *TsumugiUserAgentKeys(void);
 
-// Without a value, everything is on except WebAssembly and Subdomains.
+// Without a value, everything is on except WebAssembly, SystemCompiler and Subdomains.
 BOOL TsumugiSettingIsOn(NSDictionary<NSString *, id> *settings, NSString *key);
 NSString *TsumugiSettingText(NSDictionary<NSString *, id> *settings, NSString *key);
 

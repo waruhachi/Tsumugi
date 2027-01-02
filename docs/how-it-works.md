@@ -10,14 +10,15 @@ The package holds two sets, `14` for iOS 14 and 15 and `16` for iOS 16 and 17. I
 
 ## Which processes change
 
-- Safari and the Safari page that apps open use the new libraries from the start.
-- An installed app keeps iOS's WebKit until it first uses a WebKit class. The new libraries are loaded then, and the class is switched over.
+- Safari, the Safari page that apps open and the sign-in page of a Wi-Fi network use the new libraries from the start. iOS shows websites on the Home Screen with that same Safari page, so they are included.
+- Every other app, installed or built in, keeps iOS's WebKit until it first uses a WebKit class. The new libraries are loaded then, and the class is switched over. If that fails, the app stays on iOS's WebKit, without its JIT.
+- `TsumugiKind` holds a list of Apple's apps that nobody can do without, such as SpringBoard, Settings, Phone and the passcode prompts. Tsumugi does nothing in them, in programs outside the normal app folders, or in the jailbreak's own apps. The tweak is still loaded there, because its filter can't leave out single apps, and it stops before it changes anything.
 - Other tweaks may already have changed iOS's WebKit classes by then. Tsumugi makes the same changes to the new classes. It leaves a change out when it can't find where the tweak keeps the original method, because the new class would then run iOS's old code.
 - Some apps change WebKit's settings with hidden C functions. iOS's own can't work with the new objects, so the ones for eight settings, such as JavaScript and the page cache, pass the call on to the new libraries.
 - WebKit's page, network and graphics processes follow the app that started them. `TsumugiHelper` loads the matching library there.
 - WebKit from iOS 17 starts pages in Lockdown Mode with a page process of their own, which iOS 14 and 15 don't have. Tsumugi uses the normal one for them.
-- App extensions, Apple's other apps and the jailbreak's own apps are left alone.
-- On iOS 17, a jailbreak that can't load tweaks into WebKit's graphics process can't run the new libraries. The installer finds that out and writes the file `Blocked`. The same apps then keep iOS's WebKit, and `TsumugiFallback` puts `Fallback.js` into their pages. It adds functions that older versions of iOS 17 lack.
+- App extensions keep iOS's WebKit. Its JIT is off there unless the settings allow it: `TsumugiSystemCompiler` adds WebKit's own switch for that to the message that starts a page's process.
+- On iOS 17, a jailbreak that can't load tweaks into WebKit's graphics process can't run the new libraries. The installer finds that out and writes the file `Blocked`. The same apps then keep iOS's WebKit, without its JIT, and `TsumugiFallback` puts `Fallback.js` into their pages. It adds functions that older versions of iOS 17 lack.
 - An app looks at the Enable switch only when it starts. An app that is open keeps the WebKit it has until you close it.
 
 ## Settings and page processes
@@ -45,7 +46,7 @@ The settings show the user agent in three parts: `Mozilla/5.0 (Device) Engine Br
 
 The request header and `navigator.userAgent` have what you set. `navigator.appVersion` comes from the same parts, with Firefox's short form for Firefox. The platform fits the device and the vendor fits the browser until you change those too. Frames and workers are told the same as the page.
 
-`Version` and `Safari` in the Browser field are only sent by Safari and by the Safari pages that apps open. In other apps, a part you didn't change stays the app's own, so a new device alone doesn't make an app look like Safari. If an app gives its web views different names, Tsumugi may use the name of the wrong one.
+`Version` and `Safari` in the Browser field are only sent by Safari, by the Safari pages that apps open and by websites on the Home Screen. In other apps, a part you didn't change stays the app's own, so a new device alone doesn't make an app look like Safari. If an app gives its web views different names, Tsumugi may use the name of the wrong one.
 
 A rule that changes one of the three parts stores all three and leaves out the main page's platform and vendor, so two browsers don't get mixed.
 

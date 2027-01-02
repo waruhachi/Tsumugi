@@ -25,10 +25,15 @@
 		[self switchWithTitle:TsumugiText(@"enable.title") key:TSUMUGI_SETTING_ENABLED],
 	]];
 
-	// Pages run in iOS's own WebKit then, so the other rows would show values that don't count, such as a JIT that is off.
-	if (TsumugiFindProblem() == TsumugiProblemLimited) return rows;
+	// Pages run in iOS's own WebKit then, so most other rows would show values that don't count.
+	BOOL limited = TsumugiFindProblem() == TsumugiProblemLimited;
+	if (!limited) [rows addObjectsFromArray:self.sharedRows];
 
-	[rows addObjectsFromArray:self.sharedRows];
+	[rows addObjectsFromArray:@[
+		[self groupWithTitle:TsumugiText(@"system.title") footer:TsumugiText(limited ? @"system.footer_limited" : @"system.footer")],
+		[self switchWithTitle:TsumugiText(@"system.jit") key:TSUMUGI_SETTING_SYSTEM_COMPILER],
+	]];
+	if (limited) return rows;
 
 	// Without a rule, the button gets the title that the list would have.
 	NSArray<NSString *> *websites = TsumugiStoredWebsites();
@@ -47,7 +52,9 @@
 }
 
 - (BOOL)isAvailable:(PSSpecifier *)specifier {
-	if ([specifier.identifier isEqualToString:TSUMUGI_SETTING_ENABLED]) return !TsumugiFindProblem();
+	TsumugiProblem problem = TsumugiFindProblem();
+	if ([specifier.identifier isEqualToString:TSUMUGI_SETTING_ENABLED]) return !problem;
+	if ([specifier.identifier isEqualToString:TSUMUGI_SETTING_SYSTEM_COMPILER] && problem == TsumugiProblemLimited) return YES;
 
 	return [super isAvailable:specifier];
 }

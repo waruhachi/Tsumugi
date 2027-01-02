@@ -7,6 +7,7 @@
 // ORDER "hooked" checks that what tweaks changed in the old framework before this one started also counts for the new one.
 // ORDER "pages" only checks that writing to a page of the shared cache leaves it writable for the libraries that share it.
 static BOOL loaded;
+static _Atomic NSInteger kept;
 
 static BOOL TsumugiCanWrite(vm_address_t address, BOOL nested) {
 	vm_size_t size = 0;
@@ -124,6 +125,12 @@ static int TsumugiCheckHooks(void) {
 	return failures;
 }
 
+// The app is told once that it stays on the old framework, and never when it doesn't.
+static int TsumugiCheckKept(NSInteger expected) {
+	printf("%s told %ld times that the old framework stays\n", kept == expected ? "ok  " : "FAIL", (long)kept);
+	return kept != expected;
+}
+
 int main(int argc, char **argv) {
 	@autoreleasepool {
 		NSString *folder = @(argv[1]);
@@ -146,18 +153,22 @@ int main(int argc, char **argv) {
 		TsumugiWaitForFirstUse(framework, ^BOOL {
 			loaded = YES;
 			if ([order isEqual:@"racing"]) TsumugiStartRacers(folder, mode.integerValue, racers);
-			return TsumugiPrepareClasses(missing ? "/nowhere" : folder.fileSystemRepresentation, @[framework]);
-		});
+			return TsumugiPrepareClasses(missing ? "/nowhere" : folder.fileSystemRepresentation, @[framework]); }, ^{ kept++; });
 
-		if ([order isEqual:@"loading"]) return TsumugiCheckLoading(folder);
-		if ([order isEqual:@"hooked"]) return TsumugiCheckHooks();
-		if ([order isEqual:@"racing"]) return TsumugiCheckRacers(mode.integerValue, racers);
+		if ([order isEqual:@"loading"]) return TsumugiCheckLoading(folder) + TsumugiCheckKept(0);
+		if ([order isEqual:@"hooked"]) return TsumugiCheckHooks() + TsumugiCheckKept(0);
+		if ([order isEqual:@"racing"]) return TsumugiCheckRacers(mode.integerValue, racers) + TsumugiCheckKept(0);
 
 		void *image = dlopen(app.fileSystemRepresentation, RTLD_NOW);
 		int (*runChecks)(NSString *, BOOL, BOOL *, Class (*)(Class)) = (int (*)(NSString *, BOOL, BOOL *, Class (*)(Class)))dlsym(image, "TsumugiRunChecks");
 		if (!runChecks) return 1;
 
 		if ([order isEqual:@"late"]) CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.05, false);
-		return runChecks(mode, missing || [order isEqual:@"at once"], &loaded, TsumugiUsedClass);
+		BOOL old = missing || [order isEqual:@"at once"];
+		int failures = TsumugiCheckKept(0);
+		failures += runChecks(mode, old, &loaded, TsumugiUsedClass);
+
+		CFRunLoopRunInMode(kCFRunLoopDefaultMode, 0.05, false);
+		return failures + TsumugiCheckKept(old ? 1 : 0);
 	}
 }

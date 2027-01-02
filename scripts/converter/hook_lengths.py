@@ -10,6 +10,7 @@ SYSTEM = {
     'class_getClassMethod': 'libobjc.A.dylib', 'class_getMethodImplementation': 'libobjc.A.dylib', 'class_addMethod': 'libobjc.A.dylib',
     'class_replaceMethod': 'libobjc.A.dylib', 'objc_allocateClassPair': 'libobjc.A.dylib', 'NSClassFromString': 'Foundation', '_Block_copy': 'libsystem_blocks.dylib',
     'bootstrap_look_up': 'libxpc.dylib', 'bootstrap_look_up2': 'libxpc.dylib', 'bootstrap_look_up3': 'libxpc.dylib', 'xpc_connection_create_mach_service': 'libxpc.dylib',
+    'xpc_connection_send_message_with_reply': 'libxpc.dylib',
 }
 
 

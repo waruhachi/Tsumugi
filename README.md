@@ -22,11 +22,12 @@ You can install it on iOS 14.0 through 17.6, on rootful, rootless and roothide j
 
 ## Features
 
-- Works in Safari, in the Safari pages that apps open, and in the web views of apps you installed.
+- Works in Safari, in the Safari pages that apps open, in websites on your Home Screen, on the sign-in pages of Wi-Fi networks, and in the web views of other apps, both yours and Apple's.
 - Adds what newer pages rely on, such as container queries, popovers, CSS nesting, subgrid, dialogs and `:has()`.
 - Tells websites they are talking to the Safari from iOS 17.7, so they send pages made for it. Apps that set their own user agent keep it.
 - Loads its WebKit into an app only when the app first opens a web view.
-- Leaves app extensions, Apple's other apps and your package manager on iOS's own WebKit.
+- Does nothing in the apps your device depends on: the Home Screen and Lock Screen, Settings, setup, calls, passcode and account prompts, Wallet, and your package manager.
+- Keeps app extensions on iOS's own WebKit, with the JIT off.
 - Keeps the JavaScript JIT off, because attackers use it more than any other part of WebKit. You can turn it on in the settings.
 - Fixes 95 known bugs that iOS 17.7 never got fixes for, 35 of them in the JavaScript engine. [Security](docs/security.md) says what is still open.
 - Lets you turn WebAssembly, WebGL, voice calls and video calls on or off in Settings > Tsumugi. A switch at the top turns Tsumugi itself off.
@@ -36,11 +37,11 @@ You can install it on iOS 14.0 through 17.6, on rootful, rootless and roothide j
 
 ## Compatibility
 
-Tsumugi has run on an iPad (6th generation) with iOS 14.8, an iPhone 13 with iOS 16.3.1 and an iPhone 8 with iOS 16.7.16. iOS 15.5 and 17.0.1 were only tested in Apple's simulator, which can't show everything a real device does.
+Tsumugi has run on an iPad (6th generation) with iOS 14.8, an iPhone 11 with iOS 15.2.1, an iPhone 13 with iOS 16.3.1 and an iPhone 8 with iOS 16.7.16. iOS 15.5 and 17.0.1 were only tested in Apple's simulator, which can't show everything a real device does.
 
 On iOS 17 with Dopamine, regular or RootHide, Tsumugi's WebKit stays off for now. iOS 17 draws pages in a separate process, and Dopamine can't load Tsumugi there. This is confirmed with RootHide on iOS 17.2 and with regular Dopamine on iOS 17. Both refuse it on iOS 16 too, but that does no harm, because Tsumugi doesn't need that process there.
 
-Safari and your apps then keep iOS's own WebKit, and Tsumugi only adds functions that newer websites expect, such as `Promise.withResolvers`. Pages that need newer CSS still look wrong, Tsumugi's security fixes don't apply, and its settings are turned off.
+Safari and your apps then keep iOS's own WebKit, and Tsumugi only adds functions that newer websites expect, such as `Promise.withResolvers`. Pages that need newer CSS still look wrong, Tsumugi's security fixes don't apply, and most of its settings are hidden. The JIT is off there too, and you can turn it on in Settings > Tsumugi.
 
 The package checks this when you install it. If its WebKit has to stay off, Safari shows a message once and Settings > Tsumugi says so. When an update to your jailbreak fixes this, install Tsumugi again to get everything.
 
@@ -60,13 +61,15 @@ If only a few websites need the JIT, leave it off and add a rule for each of the
 
 Changes apply right away. Open pages load again, and text you haven't sent is lost.
 
+App extensions, such as the ones in the share sheet, run their pages in iOS's own WebKit, which has none of Tsumugi's fixes. System JIT in Settings > Tsumugi turns their JIT on. It is off by default, covers every website, and counts for pages that open after you change it.
+
 Keeping the JIT off lowers the risk but doesn't remove it. The rest of this WebKit has known bugs too, and not all of them could be fixed. [Security](docs/security.md) has the details.
 
 ## Control Center
 
 Install [CCSupport](https://github.com/opa334/CCSupport) and restart SpringBoard. Then add Tsumugi in Settings > Control Center.
 
-Tap the button to turn Tsumugi on or off. Safari closes when you do, and other apps change when you open them again. Turning it off can sign you out of websites, and the [known limits](docs/known-limits.md) say why. Hold it to choose the JIT or to switch WebAssembly, WebGL, voice calls and video calls. WebAssembly only shows with the full JIT. On a locked device, changing anything asks for your passcode.
+Tap the button to turn Tsumugi on or off. Safari and websites on your Home Screen close when you do, and other apps change when you open them again. Turning it off can sign you out of websites, and the [known limits](docs/known-limits.md) say why. Hold it to choose the JIT or to switch WebAssembly, WebGL, voice calls and video calls. WebAssembly only shows with the full JIT. On a locked device, changing anything asks for your passcode.
 
 ## Localization and open source
 

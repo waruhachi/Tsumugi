@@ -53,12 +53,13 @@ NSArray<NSString *> *TsumugiIdentityKeys(void) {
 }
 
 // What the main page and a rule both can have.
-static NSMutableDictionary<NSString *, id> *TsumugiCleanValues(NSDictionary<NSString *, id> *settings, NSString *ownSwitch, NSArray<NSString *> *compilers) {
+static NSMutableDictionary<NSString *, id> *TsumugiCleanValues(NSDictionary<NSString *, id> *settings, NSArray<NSString *> *ownSwitches, NSArray<NSString *> *compilers) {
 	NSMutableDictionary<NSString *, id> *clean = [NSMutableDictionary dictionary];
 	NSNumber *calls = settings[TSUMUGI_SETTING_CALLS];
 	if ([calls isKindOfClass:NSNumber.class]) clean[TSUMUGI_SETTING_VOICE_CALLS] = clean[TSUMUGI_SETTING_VIDEO_CALLS] = @(calls.boolValue);
 
-	for (NSString *key in @[TSUMUGI_SETTING_WEBASSEMBLY, TSUMUGI_SETTING_WEBGL, TSUMUGI_SETTING_VOICE_CALLS, TSUMUGI_SETTING_VIDEO_CALLS, ownSwitch])
+	NSArray<NSString *> *sharedSwitches = @[TSUMUGI_SETTING_WEBASSEMBLY, TSUMUGI_SETTING_WEBGL, TSUMUGI_SETTING_VOICE_CALLS, TSUMUGI_SETTING_VIDEO_CALLS];
+	for (NSString *key in [sharedSwitches arrayByAddingObjectsFromArray:ownSwitches])
 		if ([settings[key] isKindOfClass:NSNumber.class]) clean[key] = @([settings[key] boolValue]);
 
 	id compiler = settings[TSUMUGI_SETTING_COMPILER];
@@ -73,7 +74,7 @@ static NSMutableDictionary<NSString *, id> *TsumugiCleanValues(NSDictionary<NSSt
 NSDictionary<NSString *, id> *TsumugiCleanSettings(NSDictionary<NSString *, id> *settings) {
 	if (![settings isKindOfClass:NSDictionary.class]) return @{};
 
-	NSMutableDictionary<NSString *, id> *clean = TsumugiCleanValues(settings, TSUMUGI_SETTING_ENABLED, @[TSUMUGI_COMPILER_BASIC, TSUMUGI_COMPILER_FULL]);
+	NSMutableDictionary<NSString *, id> *clean = TsumugiCleanValues(settings, @[TSUMUGI_SETTING_ENABLED, TSUMUGI_SETTING_SYSTEM_COMPILER], @[TSUMUGI_COMPILER_BASIC, TSUMUGI_COMPILER_FULL]);
 	for (NSString *key in TsumugiIdentityKeys())
 		if (![clean[key] length]) clean[key] = nil;
 
@@ -82,7 +83,7 @@ NSDictionary<NSString *, id> *TsumugiCleanSettings(NSDictionary<NSString *, id> 
 
 	NSMutableDictionary<NSString *, NSDictionary *> *cleanRules = [NSMutableDictionary dictionary];
 	for (NSString *website in rules)
-		if (TsumugiIsWebsite(website) && [rules[website] isKindOfClass:NSDictionary.class]) cleanRules[website] = TsumugiCleanValues(rules[website], TSUMUGI_SETTING_SUBDOMAINS, @[TSUMUGI_COMPILER_OFF, TSUMUGI_COMPILER_BASIC, TSUMUGI_COMPILER_FULL]);
+		if (TsumugiIsWebsite(website) && [rules[website] isKindOfClass:NSDictionary.class]) cleanRules[website] = TsumugiCleanValues(rules[website], @[TSUMUGI_SETTING_SUBDOMAINS], @[TSUMUGI_COMPILER_OFF, TSUMUGI_COMPILER_BASIC, TSUMUGI_COMPILER_FULL]);
 	if (cleanRules.count) clean[TSUMUGI_SETTING_RULES] = cleanRules;
 
 	return clean;
@@ -100,7 +101,7 @@ NSDictionary<NSString *, id> *TsumugiReadSettings(NSString *folder) {
 
 BOOL TsumugiSettingIsOn(NSDictionary<NSString *, id> *settings, NSString *key) {
 	NSNumber *value = settings[key];
-	return value ? value.boolValue : ![@[TSUMUGI_SETTING_WEBASSEMBLY, TSUMUGI_SETTING_SUBDOMAINS] containsObject:key];
+	return value ? value.boolValue : ![@[TSUMUGI_SETTING_WEBASSEMBLY, TSUMUGI_SETTING_SYSTEM_COMPILER, TSUMUGI_SETTING_SUBDOMAINS] containsObject:key];
 }
 
 NSString *TsumugiSettingText(NSDictionary<NSString *, id> *settings, NSString *key) {

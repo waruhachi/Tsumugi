@@ -5,6 +5,7 @@
 
 static NSString *TsumugiFramework;
 static BOOL (^TsumugiLoad)(void);
+static void (^TsumugiKept)(void);
 static const TsumugiHeader *TsumugiSystem;
 static CFMutableSetRef TsumugiSystemClasses;
 static CFMutableDictionaryRef TsumugiWatched;
@@ -130,6 +131,8 @@ static void TsumugiUse(Class class) {
 				os_unfair_lock_unlock(&TsumugiWatchedLock);
 				CFDictionaryApplyFunction(watched, TsumugiForwardWatched, NULL);
 				CFRelease(watched);
+			} else {
+				TsumugiKept();
 			}
 
 			TsumugiReport(@"%@", TsumugiSwitched ? @"done" : @"not switched");
@@ -298,6 +301,7 @@ static void TsumugiWatchLater(void) {
 
 		TsumugiReport(@"%s was used before it could be watched", class_getName(class));
 		TsumugiFinished = YES;
+		TsumugiKept();
 	});
 }
 
@@ -340,9 +344,10 @@ Class TsumugiFoundClass(Class class) {
 	return class;
 }
 
-void TsumugiWaitForFirstUse(NSString *framework, BOOL (^load)(void)) {
+void TsumugiWaitForFirstUse(NSString *framework, BOOL (^load)(void), void (^kept)(void)) {
 	TsumugiFramework = [framework copy];
 	TsumugiLoad = [load copy];
+	TsumugiKept = [kept copy];
 	TsumugiWatched = CFDictionaryCreateMutable(NULL, 0, NULL, NULL);
 	TsumugiStandIns = CFDictionaryCreateMutable(NULL, 0, NULL, NULL);
 	TsumugiExtended = CFDictionaryCreateMutable(NULL, 0, NULL, NULL);

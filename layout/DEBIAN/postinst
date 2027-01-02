@@ -47,6 +47,6 @@ for root in "" /var/jb; do
 	break
 done
 
-# Safari and its in-app sheet stay open in the background, so they are closed to pick up the change.
-killall -9 MobileSafari SafariViewService 2>/dev/null
+# Safari, its in-app sheet and websites on the Home Screen stay open in the background, so they are closed to pick up the change.
+killall -9 MobileSafari SafariViewService Web WebSheet 2>/dev/null
 exit 0

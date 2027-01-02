@@ -260,6 +260,13 @@ static void TsumugiCheckCleaning(void) {
 		TSUMUGI_SETTING_RULES: @{@"example.com": @{TSUMUGI_SETTING_ENABLED: @NO, TSUMUGI_SETTING_VENDOR: @"a\nb"}}}) isEqual:@{TSUMUGI_SETTING_RULES: @{@"example.com": @{}}}],
 		@"wrong texts are dropped, and a rule can't switch Tsumugi off");
 
+	TsumugiCheck(!TsumugiSettingIsOn(@{}, TSUMUGI_SETTING_SYSTEM_COMPILER), @"the JIT of iOS's own WebKit is off without a value");
+	TsumugiCheck([TsumugiCleanSettings(@{TSUMUGI_SETTING_SYSTEM_COMPILER: @YES,
+		TSUMUGI_SETTING_RULES: @{@"example.com": @{TSUMUGI_SETTING_SYSTEM_COMPILER: @YES}}}) isEqual:@{TSUMUGI_SETTING_SYSTEM_COMPILER: @YES,
+		TSUMUGI_SETTING_RULES: @{@"example.com": @{}}}],
+		@"it is kept on the main page, and a rule can't change it");
+	TsumugiCheck([TsumugiWithSwitch(@{TSUMUGI_SETTING_SYSTEM_COMPILER: @YES}, nil, TSUMUGI_SETTING_SYSTEM_COMPILER, NO) isEqual:@{}], @"switching it off again stores nothing");
+
 	NSDictionary *rules = @{@"Example.com": @{},
 		@"com": @{},
 		@"a..b": @{},

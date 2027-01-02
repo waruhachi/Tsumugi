@@ -34,6 +34,9 @@ jobs:
             - name: Check the copies of short functions
               run: scripts/test-short-functions.sh
 
+            - name: Check which apps are switched
+              run: scripts/test-kinds.sh
+
     build:
         runs-on: macos-latest
         strategy:

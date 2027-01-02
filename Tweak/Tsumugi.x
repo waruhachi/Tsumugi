@@ -15,34 +15,28 @@ static void TsumugiPrepareSystemMainThread(void) {
 	if (system && initializeMainThread) initializeMainThread();
 }
 
+static void TsumugiFinishSwitch(void) {
+	TsumugiPrepareSystemMainThread();
+	TsumugiSwitchPreferenceFunctions();
+	TsumugiShowFullScreenVideo();
+}
+
 static BOOL TsumugiIsSafari(void) {
 	return [NSBundle.mainBundle.bundleIdentifier isEqualToString:@"com.apple.mobilesafari"];
 }
 
-static BOOL TsumugiIsSafariSheet(void) {
-	return [NSBundle.mainBundle.bundleIdentifier isEqualToString:@"com.apple.SafariViewService"];
-}
-
-// Installed apps sit in a folder named by a UUID. The jailbreak's own apps, its package manager included, keep iOS's WebKit so a fault here can't get in the way of removing the tweak.
-static BOOL TsumugiIsInstalledApp(void) {
-	NSString *bundle = NSBundle.mainBundle.bundlePath;
-	NSString *folder = bundle.stringByDeletingLastPathComponent;
-	if (![bundle.pathExtension isEqualToString:@"app"] || ![folder.stringByDeletingLastPathComponent hasSuffix:@"/containers/Bundle/Application"]) return NO;
-
-	return [[NSUUID alloc] initWithUUIDString:folder.lastPathComponent] != nil;
-}
-
 %ctor {
 	@autoreleasepool {
-		BOOL safari = TsumugiIsSafari();
-		BOOL safariSheet = TsumugiIsSafariSheet();
-		if (!safari && !safariSheet && !TsumugiIsInstalledApp()) return;
-		if (!TsumugiIsNeeded()) return;
+		TsumugiKind kind = TsumugiFindKind(NSBundle.mainBundle.bundleIdentifier, NSBundle.mainBundle.bundlePath);
+		if (kind == TsumugiKindNone || !TsumugiIsNeeded()) return;
 
-		// The settings can't be changed then, so none of them counts.
+		BOOL safari = TsumugiIsSafari();
+
+		// Every app keeps iOS's WebKit then, and Enable can't be changed, so it doesn't count.
 		TsumugiProblem problem = TsumugiFindProblem();
 		if (problem == TsumugiProblemLimited) {
-			TsumugiStartFallback();
+			TsumugiLimitSystemCompiler();
+			if (kind == TsumugiKindBrowser || kind == TsumugiKindInstalledApp) TsumugiStartFallback();
 			if (safari) TsumugiShowNotice(problem);
 			return;
 		}
@@ -54,6 +48,11 @@ static BOOL TsumugiIsInstalledApp(void) {
 			return;
 		}
 
+		if (kind == TsumugiKindExtension) {
+			TsumugiLimitSystemCompiler();
+			return;
+		}
+
 		TsumugiReportPrepare();
 		TsumugiReport(@"start");
 
@@ -62,20 +61,19 @@ static BOOL TsumugiIsInstalledApp(void) {
 
 		TsumugiSupportNewBlocks();
 
-		if (safari || safariSheet) {
+		if (kind == TsumugiKindBrowser) {
 			BOOL switched = TsumugiSwitchStart(TsumugiLibraryFolder(), @[TSUMUGI_WEBKIT], nil);
 			if (switched) {
-				TsumugiPrepareSystemMainThread();
-				TsumugiSwitchPreferenceFunctions();
-				TsumugiShowFullScreenVideo();
-			} else if (safari) {
-				TsumugiShowNotice(TsumugiProblemFailed);
+				TsumugiFinishSwitch();
+			} else {
+				TsumugiLimitSystemCompiler();
+				if (safari) TsumugiShowNotice(TsumugiProblemFailed);
 			}
 		} else {
 			TsumugiSwitchOnFirstUse(TsumugiLibraryFolder(), TSUMUGI_WEBKIT, ^{
-				TsumugiPrepareSystemMainThread();
-				TsumugiSwitchPreferenceFunctions();
-				TsumugiShowFullScreenVideo();
+				TsumugiFinishSwitch();
+			}, ^{
+				TsumugiLimitSystemCompiler();
 			});
 		}
 

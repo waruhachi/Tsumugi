@@ -166,7 +166,7 @@ BOOL TsumugiSwitchStart(const char *directory, NSArray<NSString *> *frameworks, 
 	return YES;
 }
 
-void TsumugiSwitchOnFirstUse(const char *directory, NSString *framework, void (^switched)(void)) {
+void TsumugiSwitchOnFirstUse(const char *directory, NSString *framework, void (^switched)(void), void (^kept)(void)) {
 	NSString *folder = @(directory);
 
 	TsumugiWaitForFirstUse(framework, ^BOOL {
@@ -175,7 +175,7 @@ void TsumugiSwitchOnFirstUse(const char *directory, NSString *framework, void (^
 		TsumugiAddRemovedMethods();
 		switched();
 		return YES;
-	});
+	}, kept);
 
 	TsumugiFindNames();
 	%init(TsumugiRuntime);

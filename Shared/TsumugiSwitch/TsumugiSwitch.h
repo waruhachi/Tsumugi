@@ -34,5 +34,5 @@ BOOL TsumugiHookShortFunction(void *target, void *stand, void *replacement, void
 // "found" runs once, just before the first library that uses one of the frameworks is switched.
 BOOL TsumugiSwitchStart(const char *directory, NSArray<NSString *> *frameworks, void (^found)(void));
 
-// The same, but nothing is loaded or switched until one of the framework's classes is used.
-void TsumugiSwitchOnFirstUse(const char *directory, NSString *framework, void (^switched)(void));
+// The same, but nothing is loaded or switched until one of the framework's classes is used. Then one of the two blocks runs: "kept" when the process stays on iOS's framework.
+void TsumugiSwitchOnFirstUse(const char *directory, NSString *framework, void (^switched)(void), void (^kept)(void));

@@ -101,7 +101,7 @@ static BOOL TsumugiSave(NSDictionary<NSString *, id> *settings) {
 	return saved;
 }
 
-// Safari and its in-app sheet stay open in the background, and an app only picks its WebKit when it starts.
+// Safari, its in-app sheet and websites on the Home Screen stay open in the background, and an app only picks its WebKit when it starts.
 static void TsumugiCloseSafari(void) {
 	int room = proc_listallpids(NULL, 0) + 64;
 	pid_t *processes = calloc((size_t)room, sizeof(pid_t));
@@ -111,7 +111,7 @@ static void TsumugiCloseSafari(void) {
 		char path[4096] = {0};
 		if (proc_pidpath(processes[index], path, sizeof path) <= 0) continue;
 
-		if ([@[@"MobileSafari", @"SafariViewService"] containsObject:@(path).lastPathComponent]) kill(processes[index], SIGKILL);
+		if ([@[@"MobileSafari", @"SafariViewService", @"Web", @"WebSheet"] containsObject:@(path).lastPathComponent]) kill(processes[index], SIGKILL);
 	}
 
 	free(processes);

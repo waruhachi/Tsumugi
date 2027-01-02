@@ -4,7 +4,7 @@ export TARGET = iphone:clang:16.5:14.0
 # With more threads, xz splits the files into blocks. dpkg unpacks those all at once, which takes over 600 MB of memory.
 export XZ_OPT = -T1
 
-INSTALL_TARGET_PROCESSES = MobileSafari SafariViewService Preferences
+INSTALL_TARGET_PROCESSES = MobileSafari SafariViewService Web WebSheet Preferences
 
 SUBPROJECTS += Tweak Helper Support Preferences ControlCenter SettingsTool CheckTool
 
