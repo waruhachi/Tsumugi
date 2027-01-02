@@ -1281,12 +1281,21 @@ class Builder:
                     if symbolic:
                         offset += 4
 
+    def initializers(self):
+        """Functions that run when the library loads. Newer libraries list them as distances from their header, which is in another place now."""
+        for section in self.im.segment('__TEXT').sections:
+            if section['flags'] & 0xFF != 0x16:
+                continue
+            for at in range(section['addr'], section['addr'] + section['size'], 4):
+                self.writes[at] = p32(struct.unpack('<I', self.c.read(at, 4))[0] + self.old_base - self.base)
+
     def build(self):
         self.writes = {}
         self.unresolved = {}
         self.selfix = []
         self.external_adrps = []
         self.layout()
+        self.initializers()
         self.data_pointers()
         self.thread_variables()
         self.objc()
@@ -2041,7 +2050,7 @@ def hide_swift(data):
 
 def main():
     global SELBASE
-    cfg = load(*sys.argv[1:3])
+    cfg = load(*sys.argv[1:4])
     c = Cache(cfg['cache'])
     lo = c.by_path['/usr/lib/libobjc.A.dylib']
     opt = lo.section(None, '__objc_opt_ro')
@@ -2054,7 +2063,7 @@ def main():
     }
     banned |= set(cfg.get('banned', []))
     banned |= {job['path'] for job in cfg['images']}
-    exports16 = Exports(cfg['system'], banned)
+    exports16 = Exports(cfg['system'], banned, cfg.get('moved_exports', {}))
     shims = {}
     for line in open(cfg['shim_exports']) if cfg.get('shim_exports') else []:
         name, lib = line.rstrip('\n').split('\t')

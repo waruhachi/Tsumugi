@@ -11,6 +11,7 @@
 #define TSUMUGI_EXPORT __attribute__((visibility("default")))
 
 TSUMUGI_EXPORT extern const CFStringRef TsumugiAttributeSharingGroup;
+TSUMUGI_EXPORT extern NSNotificationName const TsumugiEndLiveResizeNotification;
 TSUMUGI_EXPORT extern NSString *const TsumugiContentTypeCellularEID;
 TSUMUGI_EXPORT extern NSString *const TsumugiContentTypeCellularIMEI;
 TSUMUGI_EXPORT OSStatus TsumugiImageDecodingOption(void);

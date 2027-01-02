@@ -20,9 +20,9 @@ def read(system):
 class Exports:
     """Tells which library has a symbol. A symbol that isn't in the list could be in iOS or not, so finish() stops the build if one was asked for."""
 
-    def __init__(self, system, without=()):
+    def __init__(self, system, without=(), moved={}):
         self.system = system
-        self.known = read(system)
+        self.known = {name: moved.get(library, library) for name, library in read(system).items()}
         self.libraries = {name: library for name, library in self.known.items() if library != MISSING and library not in without}
         self.unknown = set()
 

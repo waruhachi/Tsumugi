@@ -1,8 +1,5 @@
 #import "TsumugiSwitch.h"
 
-// In instructions. No hooking library changes more than this at the start of a function.
-enum { TsumugiLongestPatch = 5 };
-
 %group TsumugiNames
 
 %hookf(Class, NSClassFromString, NSString *name) {
@@ -110,32 +107,35 @@ static void TsumugiAddRemovedMethods(void) {
 	%init(TsumugiRemovedMethods, _WKWebsiteDataStoreConfiguration = configuration, _WKAuthenticationExtensionsClientInputs = inputs, _WKFrameTreeNode = frameTreeNode);
 }
 
-// Writes the branch, and with it the code after it as it was before any patch.
-static BOOL TsumugiBranch(void *target, void *stand, const uint32_t *code, size_t count) {
-	char *from = ptrauth_strip(target, ptrauth_key_function_pointer);
-	char *to = ptrauth_strip(stand, ptrauth_key_function_pointer);
-	ptrdiff_t distance = to - from;
-	if (distance >= 0x8000000 || distance < -0x8000000) return NO;
+static BOOL TsumugiBranch(void *target, void *stand) {
+	uint32_t *from = ptrauth_strip(target, ptrauth_key_function_pointer);
+	uint32_t *to = ptrauth_strip(stand, ptrauth_key_function_pointer);
+	uint32_t branch;
+	if (!TsumugiMakeBranch(from, to, &branch)) return NO;
 
-	uint32_t patch[TsumugiLongestPatch];
-	memcpy(patch, code, count * sizeof *code);
-	patch[0] = 0x14000000 | ((uint32_t)(distance / 4) & 0x3FFFFFF);
-	MSHookMemory(from, patch, count * sizeof *patch);
-
+	MSHookMemory(from, &branch, sizeof branch);
 	return YES;
 }
 
 BOOL TsumugiHookShortFunction(void *target, void *stand, void *replacement, void **original) {
 	if (!target || !stand || !replacement) return NO;
 
-	uint32_t code[TsumugiLongestPatch];
-	memcpy(code, ptrauth_strip(target, ptrauth_key_function_pointer), sizeof code);
+	// The hook only uses the start of the longer function. What comes after it never runs again and has room for the copy.
+	uint32_t *room = (uint32_t *)ptrauth_strip(stand, ptrauth_key_function_pointer) + TsumugiLongestPatch;
+	uint32_t copy[TsumugiLongestPatch];
+	size_t length = 0;
+	if (original) {
+		length = TsumugiCopyShortFunction(ptrauth_strip(target, ptrauth_key_function_pointer), room, copy);
+		if (!length) return NO;
+	}
 
-	// Hooking libraries know how to keep the original callable. The patch they make for that is replaced right after.
-	if (original) MSHookFunction(target, replacement, original);
 	MSHookFunction(stand, replacement, NULL);
+	if (original) {
+		MSHookMemory(room, copy, length * sizeof *copy);
+		*original = ptrauth_sign_unauthenticated((void *)room, ptrauth_key_function_pointer, 0);
+	}
 
-	return TsumugiBranch(target, stand, code, original ? TsumugiLongestPatch : 1);
+	return TsumugiBranch(target, stand);
 }
 
 static Class (*TsumugiSystemLookUp)(const char *name);
@@ -151,8 +151,7 @@ static void TsumugiFindNames(void) {
 
 	void *stand = dlsym(RTLD_DEFAULT, "objc_getRequiredClass");
 	BOOL switched = TsumugiHookShortFunction((void *)objc_lookUpClass, stand, (void *)TsumugiGetClass, (void **)&TsumugiSystemLookUp);
-	uint32_t code = 0;
-	if (switched) switched = TsumugiBranch((void *)objc_getClass, stand, &code, 1);
+	if (switched) switched = TsumugiBranch((void *)objc_getClass, stand);
 	if (!switched) TsumugiReport(@"class names not switched");
 }
 

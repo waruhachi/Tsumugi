@@ -1,6 +1,10 @@
 #import "TsumugiReplacements.h"
 
 const CFStringRef TsumugiAttributeSharingGroup = CFSTR("ggrp");
+
+// UIKit only has this name since iOS 16.1, and without it WebKit can't be loaded. Newer versions post the same text.
+NSNotificationName const TsumugiEndLiveResizeNotification = @"UIWindowSceneDidEndLiveResizeNotification";
+
 NSString *const TsumugiContentTypeCellularEID = @"cellular-eid";
 NSString *const TsumugiContentTypeCellularIMEI = @"cellular-imei";
 

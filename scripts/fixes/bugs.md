@@ -73,6 +73,8 @@ CVE-2025-14174 (303614) has been used in attacks. Apple published the fix for 29
 | 328382 | CVE-2026-145377 | WebCore | Processing maliciously crafted web content may lead to memory corruption |
 | 328459 | CVE-2026-132513, CVE-2026-132526 | WebCore | Processing maliciously crafted web content may result in the disclosure of process memory |
 
+One fixed bug isn't in Apple's notes. WebKit's bug 324896 is a canvas that a page can free while it is still in use, when WebGL fails to start. It looks like CVE-2026-132500 from the [notes for WebKit on Linux](https://webkitgtk.org/security/WSA-2026-0008.html): the bug named there is closed to the public, and this is the only change in that release that fits.
+
 ## Fixed on A12 and newer
 
 Apple fixed these in iPadOS 17.7.6 to 17.7.9. The files for A11 and older come from iPadOS 17.7.12 and already have them. CVE-2025-24201 (285858) and CVE-2025-6558 (296459) have been used in attacks.

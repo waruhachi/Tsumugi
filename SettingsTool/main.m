@@ -20,12 +20,27 @@ static BOOL TsumugiIsSettingsApp(const char *path) {
 	return NO;
 }
 
-// This runs as root for whoever starts it, so only the Settings app and root itself get an answer.
+// Apps that show the settings pages of tweaks. Only root can put an app in the jailbreak's own folder. A rootful jailbreak shares it with Apple's apps, such as Safari, which don't get an answer.
+static BOOL TsumugiIsJailbreakApp(const char *path) {
+	char *folder = realpath(jbroot(@"/Applications").fileSystemRepresentation, NULL);
+	if (!folder) return NO;
+
+	NSString *app = @(path).stringByDeletingLastPathComponent;
+	BOOL inside = [app.stringByDeletingLastPathComponent isEqualToString:@(folder)];
+	free(folder);
+
+	NSString *identifier = inside ? [NSBundle bundleWithPath:app].bundleIdentifier : nil;
+	return identifier && ![identifier.lowercaseString hasPrefix:@"com.apple."];
+}
+
+// This runs as root for whoever starts it, so only these and root itself get an answer. SpringBoard has the module for Control Center.
 static BOOL TsumugiIsAllowed(void) {
 	if (getuid() == 0) return YES;
 
 	char path[4096] = {0};
-	return proc_pidpath(getppid(), path, sizeof path) > 0 && TsumugiIsSettingsApp(path);
+	if (proc_pidpath(getppid(), path, sizeof path) <= 0) return NO;
+
+	return !strcmp(path, "/System/Library/CoreServices/SpringBoard.app/SpringBoard") || TsumugiIsSettingsApp(path) || TsumugiIsJailbreakApp(path);
 }
 
 // Some jailbreaks don't start this tool as root. It may ask for that itself, so it starts once more and passes its input on.

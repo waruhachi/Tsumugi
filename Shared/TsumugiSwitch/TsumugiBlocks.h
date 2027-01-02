@@ -3,6 +3,7 @@
 #import <Block.h>
 #import <Foundation/Foundation.h>
 #import <objc/runtime.h>
+#import <ptrauth.h>
 
 struct TsumugiBlockCallbacks {
 	size_t size;

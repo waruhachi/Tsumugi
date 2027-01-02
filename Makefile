@@ -6,7 +6,7 @@ export XZ_OPT = -T1
 
 INSTALL_TARGET_PROCESSES = MobileSafari SafariViewService Preferences
 
-SUBPROJECTS += Tweak Helper Support Preferences SettingsTool CheckTool
+SUBPROJECTS += Tweak Helper Support Preferences ControlCenter SettingsTool CheckTool
 
 include $(THEOS)/makefiles/common.mk
 include $(THEOS_MAKE_PATH)/aggregate.mk

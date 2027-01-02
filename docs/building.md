@@ -2,11 +2,13 @@
 
 You need a Mac with Xcode and its Metal toolchain, [this fork of Theos](https://github.com/waruhachi/theos), which has RootHide support and the XPC headers, and `uv`, `dpkg`, `ldid` and `xz` from Homebrew. 1.0.0 was built with Xcode 27.1. Set `THEOS` to the folder of that Theos, then run:
 
-    scripts/apple.sh            # downloads the parts of iOS 17.7 that Tsumugi is made from
-    scripts/libraries.sh        # converts the libraries, adds the fixes and builds the JavaScript engine
-    scripts/test-first-use.sh   # checks the switching code on this Mac
-    scripts/test-rules.sh       # checks the settings and the website rules on this Mac
-    scripts/package.sh          # builds and checks all three packages
+    scripts/apple.sh                 # downloads the parts of iOS 17.7 that Tsumugi is made from
+    scripts/libraries.sh             # converts the libraries, adds the fixes and builds the JavaScript engine
+    scripts/test-first-use.sh        # checks the switching code on this Mac
+    scripts/test-rules.sh            # checks the settings and the website rules on this Mac
+    scripts/test-settings-tool.sh    # checks which apps may save settings on this Mac
+    scripts/test-short-functions.sh  # checks the copies of short functions on this Mac
+    scripts/package.sh               # builds and checks all three packages
 
 `make` on its own compiles Tsumugi's own code without the first two steps, but it can't make a package.
 
@@ -24,6 +26,14 @@ Two more things come from iOS 14 and 16, and the repository has the few lines th
 The first run of `scripts/libraries.sh` downloads the parts of WebKit's source that the fixes need and compiles them with Xcode. That needs about 5 GB of free space in `build/fixes`. [scripts/fixes](../scripts/fixes) explains how they get into Apple's libraries.
 
 The JavaScript engine is built from the public source as well, in `build/engine`, and needs another 2 GB. [scripts/engine](../scripts/engine) has the details. To compare the two, `ENGINE=apple scripts/libraries.sh join` puts Apple's engine in. Run `scripts/libraries.sh join` afterwards, because the packages are meant to have Tsumugi's own.
+
+One missing symbol keeps the libraries from loading at all. After a change to them, `python3 scripts/converter/imports_check.py 14 arm64 CACHE` lists what an iOS version lacks. Give it the shared cache from iOS 14.0 for set 14 and from iOS 16.0 for set 16, the oldest version each set has to run on.
+
+For chips since the A12, the iOS 14 and 15 set also has `TsumugiCxx`, the C++ library from iOS 17.7. iOS 14 signs the function tables of C++ objects differently from iOS 15 and later, so the converted libraries crash as soon as they use an object from iOS 14's own C++ library. `scripts/converter/cxx_library.py` points them to `TsumugiCxx`.
+
+## Releases
+
+GitHub builds the packages of a release from this repository, in [packages.yml](../.github/workflows/packages.yml). That takes about an hour and a half. It starts with a tag that has the same name as the version in `layout/DEBIAN/control`, or with Run workflow on the repository's Actions page. The packages end up in a draft release, which is public once someone publishes it. 1.0.0 was still built on a Mac and has the same content as GitHub's build of it.
 
 ## Checking a build
 

@@ -1078,7 +1078,7 @@ index b4595464d420..bcb57ae9e838 100644
      if (updatedFlags.isEmpty()) {
          element.setUserActionElement(false);
 diff --git a/Source/WebCore/html/HTMLCanvasElement.cpp b/Source/WebCore/html/HTMLCanvasElement.cpp
-index 84ced444c216..d13c964db0b8 100644
+index 84ced444c216..b94d17c4d1cb 100644
 --- a/Source/WebCore/html/HTMLCanvasElement.cpp
 +++ b/Source/WebCore/html/HTMLCanvasElement.cpp
 @@ -225,7 +225,7 @@ void HTMLCanvasElement::setSize(const IntSize& newSize)
@@ -1134,6 +1134,21 @@ index 84ced444c216..d13c964db0b8 100644
          auto context = createContextWebGL(toWebGLVersion(contextId), WTFMove(attributes));
          if (!context)
              return std::optional<RenderingContext> { std::nullopt };
+@@ -433,7 +448,13 @@ WebGLRenderingContextBase* HTMLCanvasElement::createContextWebGL(WebGLVersion ty
+ 
+     // TODO(WEBXR): ensure the context is created in a compatible graphics
+     // adapter when there is an active immersive device.
+-    m_context = WebGLRenderingContextBase::create(*this, attrs, type);
++    auto context = WebGLRenderingContextBase::create(*this, attrs, type);
++
++    // A failure runs script, which may have created a context already.
++    if (!context)
++        return nullptr;
++
++    m_context = WTFMove(context);
+     if (m_context) {
+         // Need to make sure a RenderLayer and compositing layer get created for the Canvas.
+         invalidateStyleAndLayerComposition();
 diff --git a/Source/WebCore/html/HTMLLinkElement.cpp b/Source/WebCore/html/HTMLLinkElement.cpp
 index 632d681f235d..d009f18f02df 100644
 --- a/Source/WebCore/html/HTMLLinkElement.cpp

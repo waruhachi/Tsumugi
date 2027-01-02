@@ -76,6 +76,12 @@
 /* Button that turns the basic or the full JIT on. */
 "jit.action" = "Turn on";
 
+/* Row in the list that opens when you hold the Tsumugi button in Control Center. Tapping it shows the three choices. %@ is one of the three choices above, such as "Off". Don't translate JIT. */
+"module.jit" = "JIT: %@";
+
+/* First row of the JIT choices in Control Center. It goes back to the other settings. */
+"module.back" = "Back";
+
 /* Header for parts of WebKit that websites can use. */
 "features.title" = "Web features";
 
@@ -171,3 +177,6 @@
 
 /* Shown when a setting couldn't be saved. %d is a number that tells the developer what went wrong. */
 "failure.message" = "Your change wasn't saved. Try reinstalling Tsumugi. If it still happens, report code %d.";
+
+/* Shown when an app other than Settings opened this page and can't save there. "Settings" is the name of Apple's app. */
+"failure.not_allowed" = "Tsumugi doesn't take changes from this app. Open Settings > Tsumugi and change it there.";

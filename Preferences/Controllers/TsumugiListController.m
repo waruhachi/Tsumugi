@@ -88,7 +88,7 @@
 }
 
 - (void)showFailure:(TsumugiAnswer)answer {
-	[self showTitle:TsumugiText(@"failure.title") message:[NSString stringWithFormat:TsumugiText(@"failure.message"), answer]];
+	[self showTitle:TsumugiText(@"failure.title") message:TsumugiFailureText(answer)];
 }
 
 - (void)showTitle:(NSString *)title message:(NSString *)message {

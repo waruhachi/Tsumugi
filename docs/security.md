@@ -15,6 +15,7 @@ Most of the libraries come from the last iOS 17 for each chip type: 17.7.12 for 
 
 - The engine has 126 later fixes for memory and type errors. 35 of them are for bugs that Apple's notes name and that iOS 17.7 never got fixes for. Another 187 changes stop crashes and wrong results.
 - Of the 94 bugs outside the JavaScript engine that Apple fixed after iOS 17.7.2 and that have a public fix, 59 are fixed. 28 aren't in iOS 17.7, and 6 can't be reached there. WebKit removed the fix for the last one again, because it broke websites and didn't add security.
+- A WebGL bug that Apple's notes don't name is fixed too. It looks like CVE-2026-132500 from the notes for WebKit on Linux.
 - Newer chips also get nine fixes from iPadOS 17.7.6 to 17.7.9. Attackers have used two of these bugs, CVE-2025-24201 and CVE-2025-6558.
 - CVE-2025-14174 and CVE-2025-43529 are fixed on every chip. Attackers have used both. The second one is in the full JIT.
 
@@ -41,6 +42,13 @@ Rules reduce how many websites can reach the JIT. They don't seal websites off f
 
 ## Who can change the settings
 
-The settings file belongs to root, so a web page or an app in iOS's sandbox can't turn the JIT on. The tool that writes the file only answers root and the Settings app.
+The settings file belongs to root, so a web page or an app in iOS's sandbox can't turn the JIT on. The tool that writes the file only answers:
 
-A tweak that runs in the Settings app can use that tool, and a program outside the sandbox can pass as the Settings app. They can only save settings that the page also offers. Programs like that can already do far more on a jailbroken device.
+- root
+- the Settings app
+- SpringBoard, which has the button for Control Center
+- apps in the jailbreak's own Applications folder, such as one that shows the settings of your tweaks. Only root can put an app there.
+
+Apps from the App Store or TrollStore get no answer, and neither do Apple's other apps, such as Safari. On a locked device, the button asks for the passcode before it changes anything.
+
+A tweak that runs in one of these apps can use that tool, and a program outside the sandbox can pass as one of them. They can only save settings that the page also offers. Programs like that can already do far more on a jailbroken device.

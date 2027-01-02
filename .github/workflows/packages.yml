@@ -1,12 +1,18 @@
 name: Build Packages
 
-permissions:
-    contents: read
+permissions: {}
 
+# A release starts with a tag named like the version in layout/DEBIAN/control, or with "Run workflow" on GitHub. Both end in a draft release that isn't public until someone publishes it.
 on:
     push:
-        branches:
-            - github-builds
+        tags:
+            - "[0-9]*"
+    workflow_dispatch:
+        inputs:
+            draft:
+                description: Put the packages into a draft release
+                type: boolean
+                default: true
 
 concurrency:
     group: packages-${{ github.ref }}
@@ -17,12 +23,21 @@ jobs:
     packages:
         runs-on: xcode-27
         timeout-minutes: 350
+        permissions:
+            contents: write
         env:
             CORES: 3
+            DRAFT: ${{ github.ref_type == 'tag' || inputs.draft }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
               with:
                   persist-credentials: false
+
+            - name: Check the version
+              if: env.DRAFT == 'true'
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: scripts/draft.sh check
 
             - name: Set up Theos
               uses: waruhachi/theos-action@97afc8c6c361c8b379ee64f42c8a0e41d725ce37 # v2.6.3
@@ -41,18 +56,15 @@ jobs:
             - name: Build the libraries
               run: scripts/libraries.sh
 
+            # Packing needs more memory than this machine has for three packages at once.
             - name: Build and check the packages
-              run: |
-                  (while sleep 60; do date; sysctl vm.swapusage; ps -Ao %cpu,rss,etime,comm -r | head -6; done) &
-                  scripts/package.sh
+              run: ONE_BY_ONE=1 scripts/package.sh
 
-            - name: Compare with release 1.0.0
+            - name: Show the checksums
+              run: shasum -a 256 packages/*.deb
+
+            - name: Put the packages into a draft release
+              if: env.DRAFT == 'true'
               env:
                   GH_TOKEN: ${{ github.token }}
-              run: |
-                  gh release download 1.0.0 --pattern '*.deb' --dir build/1.0.0
-                  for package in build/1.0.0/*.deb; do
-                      python3 scripts/compare.py "$package" "packages/$(basename "$package")" || true
-                  done
-                  shasum -a 256 packages/*.deb
-                  df -h /System/Volumes/Data
+              run: scripts/draft.sh upload

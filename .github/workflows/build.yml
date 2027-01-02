@@ -22,8 +22,14 @@ jobs:
             - name: Check the rules and settings
               run: scripts/test-rules.sh
 
+            - name: Check who may save settings
+              run: scripts/test-settings-tool.sh
+
             - name: Check the switching code
               run: scripts/test-first-use.sh
+
+            - name: Check the copies of short functions
+              run: scripts/test-short-functions.sh
 
     build:
         runs-on: macos-latest

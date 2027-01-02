@@ -10,6 +10,7 @@ engine=${ENGINE:-own}
 convert() {
     local system=$1 arch=$2 out=build/libraries/$1 log=build/convert-$1-$2.log
     python3 scripts/converter/build.py $arch $system > "$log" 2>&1 || { tail -20 "$log"; return 1; }
+    [ "$system $arch" != "14 arm64e" ] || python3 scripts/converter/build.py $arch $system scripts/converter/cxx.json >> "$log" 2>&1 || { tail -20 "$log"; return 1; }
     printf 'Tsumugi%s\n' JavaScriptCore WebCore WebKit WebKitLegacy | xargs -P 2 -I{} uv run -q --no-project --with capstone==5.0.9 python scripts/converter/thread_slots.py --write $arch $system {} >> "$log" 2>&1 || { tail -20 "$log"; return 1; }
     [ $system = 16 ] || python3 scripts/converter/islands.py $out/*.$arch.dylib >> "$log" 2>&1 || { tail -20 "$log"; return 1; }
     [ -z "$(cat $out/*.$arch.dylib.missing.txt | sort -u | grep -v '^$')" ] || { echo "$system $arch lacks:"; cat $out/*.$arch.dylib.missing.txt | sort -u; }
@@ -32,7 +33,10 @@ join() {
     [ "$name-$engine" != TsumugiJavaScriptCore-own ] || folder=build/engine/libraries/$system
     signed=$(mktemp -d)
 
-    cp $folder/$name.arm64.dylib $folder/$name.arm64e.dylib "$signed"
+    # TsumugiCxx only exists for arm64e, so it has just one file here.
+    cp $folder/$name.arm64*.dylib "$signed"
+    python3 scripts/converter/class_data.py "$signed"/*
+    python3 scripts/converter/cxx_library.py "$signed"/*
     python3 scripts/converter/build_id.py "$signed"/*
     codesign -f -s - "$signed"/* 2>/dev/null
     lipo -create "$signed"/* -output build/universal/$system/$name.dylib
@@ -42,11 +46,13 @@ join() {
 for system in 14 16; do
     rm -rf build/universal/$system
     mkdir -p build/universal/$system
-    for file in build/libraries/$system/*.arm64.dylib; do join $system "$(basename "$file" .arm64.dylib)" & done
+    for file in build/libraries/$system/*.arm64e.dylib; do join $system "$(basename "$file" .arm64e.dylib)" & done
     wait
 done
 
 python3 scripts/converter/code_segment_check.py build/universal/*/*.dylib
+python3 scripts/converter/class_data.py --check build/universal/*/*.dylib
+python3 scripts/converter/cxx_library.py --check build/universal/*/*.dylib
 for file in build/universal/*/*.dylib; do
     ! otool -l "$file" | /usr/bin/grep "sectname __swift5_" > /dev/null || { echo "$file still shows its Swift records"; exit 1; }
 done

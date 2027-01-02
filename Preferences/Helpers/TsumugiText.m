@@ -1,11 +1,12 @@
 #import "TsumugiText.h"
 
-@interface TsumugiTextBundle : NSObject
-@end
-
-@implementation TsumugiTextBundle
-@end
-
 NSString *TsumugiText(NSString *key) {
-	return [[NSBundle bundleForClass:TsumugiTextBundle.class] localizedStringForKey:key value:nil table:nil];
+	NSBundle *bundle = [NSBundle bundleWithPath:jbroot(@"/Library/PreferenceBundles/TsumugiPreferences.bundle")];
+	return [bundle localizedStringForKey:key value:nil table:nil];
+}
+
+NSString *TsumugiFailureText(TsumugiAnswer answer) {
+	if (answer == TsumugiNotAllowed) return TsumugiText(@"failure.not_allowed");
+
+	return [NSString stringWithFormat:TsumugiText(@"failure.message"), answer];
 }

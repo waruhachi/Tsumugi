@@ -31,7 +31,8 @@ support() {
     for file in Support/TsumugiSupport/*.m Shared/TsumugiDevice/*.m Shared/TsumugiSettings/Tsumugi{Settings,Rules,Identity}.m; do xcrun clang "${flags[@]}" -idirafter "$headers" -fobjc-arc -c "$file" -o "$objects/$(basename "$file" .m).o"; done
 
     mkdir -p build/support/$system/$variant
-    xcrun clang++ -dynamiclib "${target[@]}" "$objects"/*.o "${frameworks[@]}" "${missing[@]}" -Wl,-sectcreate,__TEXT,__shaders,"$shaders" -install_name @loader_path/TsumugiSupport.dylib -o build/support/$system/$variant/$arch.dylib
+    xcrun clang -dynamiclib "${target[@]}" "$objects"/*.o -lc++abi "${frameworks[@]}" "${missing[@]}" -Wl,-sectcreate,__TEXT,__shaders,"$shaders" -install_name @loader_path/TsumugiSupport.dylib -o build/support/$system/$variant/$arch.dylib
+    python3 scripts/converter/class_data.py build/support/$system/$variant/$arch.dylib
     codesign -f -s - build/support/$system/$variant/$arch.dylib 2>/dev/null
     rm -rf "$objects"
 }
@@ -47,6 +48,7 @@ old() {
 
     mkdir -p build/libraries/14
     xcrun clang++ "${target[@]}" -dynamiclib "$objects"/*.o -framework Foundation -framework Security -framework CoreGraphics -framework CoreText -framework CoreVideo -framework UIKit -lAccessibility -licucore -Wl,-U,_FPFontCreateFontsFromData -install_name @loader_path/TsumugiOld.dylib -o build/libraries/14/TsumugiOld.$arch.dylib
+    python3 scripts/converter/class_data.py build/libraries/14/TsumugiOld.$arch.dylib
     codesign -f -s - build/libraries/14/TsumugiOld.$arch.dylib 2>/dev/null
     rm -rf "$objects"
 }

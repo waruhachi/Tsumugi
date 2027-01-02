@@ -9,9 +9,22 @@ const CFStringRef kCGGradientInterpolatesPremultiplied = CFSTR("kCGGradientInter
 // iOS 14's encoder doesn't know the constrained profile, and every baseline decoder accepts plain baseline.
 const CFStringRef kVTProfileLevel_H264_ConstrainedBaseline_AutoLevel = CFSTR("H264_Baseline_AutoLevel");
 
+// This key, the identity token and event attributions only came with iOS 14.5. Without stand-ins, WebKit can't be loaded before that.
+const CFStringRef TsumugiBaseLayerFrameRate = CFSTR("BaseLayerFrameRateFraction");
+
+CFStringRef TsumugiExtendedDisplayP3 = CFSTR("kCGColorSpaceExtendedDisplayP3");
+CFStringRef TsumugiExtendedBT2020 = CFSTR("kCGColorSpaceExtendedITUR_2020");
+
 const UIActivityType UIActivityTypeSharePlay = @"com.apple.UIKit.activity.SharePlay";
-NSNotificationName const _UIWindowSceneDidEndLiveResizeNotification = @"_UIWindowSceneDidEndLiveResizeNotification";
 NSNotificationName const _UIWindowSceneEnhancedWindowingModeChanged = @"_UIWindowSceneEnhancedWindowingModeChanged";
+
+// iOS 14.0 doesn't know these two color spaces. The usual ones are the same, only without colors outside their range.
+__attribute__((constructor)) static void TsumugiChooseColorSpaces(void) {
+	if (@available(iOS 14.1, *)) return;
+
+	TsumugiExtendedDisplayP3 = kCGColorSpaceDisplayP3;
+	TsumugiExtendedBT2020 = kCGColorSpaceITUR_2020;
+}
 
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wmissing-prototypes"
@@ -167,3 +180,20 @@ kern_return_t TsumugiPortReferences(ipc_space_t task, mach_port_name_t name, mac
 	*count = !result && type & MACH_PORT_TYPE(right) ? 1 : 0;
 	return result;
 }
+
+// WebKit only uses the token to have memory counted for the right process, and goes on without one.
+kern_return_t TsumugiCreateIdentityToken(task_t task, mach_port_t *token) {
+	static kern_return_t (*create)(task_t task, mach_port_t *token);
+	static dispatch_once_t once;
+	dispatch_once(&once, ^{ create = dlsym(RTLD_DEFAULT, "task_create_identity_token"); });
+
+	return create ? create(task, token) : KERN_NOT_SUPPORTED;
+}
+
+@implementation TsumugiEventAttribution
+
++ (instancetype)alloc {
+	return [objc_getClass("UIEventAttribution") alloc];
+}
+
+@end

@@ -91,7 +91,7 @@ static void TsumugiEachCapture(TsumugiBlock *block, TsumugiBlock *original, Tsum
 	static const TsumugiCapture layoutKinds[] = {TsumugiCaptureEnd, TsumugiCaptureBytes, TsumugiCaptureWords, TsumugiCaptureStrong, TsumugiCaptureVariable, TsumugiCaptureWeak, TsumugiCaptureWords};
 
 	int flags = block->flags;
-	const TsumugiBlockDescriptor *descriptor = block->descriptor;
+	const TsumugiBlockDescriptor *descriptor = ptrauth_strip(block->descriptor, ptrauth_key_process_independent_data);
 	if (flags & TsumugiBlockHasSmallDescriptor || !descriptor->description) return;
 
 	uintptr_t before = ((const uintptr_t *)descriptor)[-1];
