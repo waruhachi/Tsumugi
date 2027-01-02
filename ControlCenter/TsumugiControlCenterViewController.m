@@ -35,6 +35,7 @@ static NSString *const TsumugiControlCenterBackRow = @"back";
 
 	// Otherwise only the rows with a checkmark line up.
 	[self setUseIndentedLayout:YES];
+	[self turnToCompilers:NO];
 	[self refresh];
 }
 
@@ -43,12 +44,10 @@ static NSString *const TsumugiControlCenterBackRow = @"back";
 	return self.selected;
 }
 
-// The list loses its items when it closes, and always opens on its first page.
+// The list loses its items when it closes, and always opens on its first page. While it's closed, VoiceOver reads the title as the module's name.
 - (void)willTransitionToExpandedContentMode:(BOOL)expanded {
-	if (expanded) {
-		[self turnToCompilers:NO];
-		[self refresh];
-	}
+	[self turnToCompilers:NO];
+	if (expanded) [self refresh];
 
 	[super willTransitionToExpandedContentMode:expanded];
 }
@@ -57,7 +56,6 @@ static NSString *const TsumugiControlCenterBackRow = @"back";
 	NSDictionary<NSString *, id> *settings = TsumugiStoredSettings();
 	BOOL on = TsumugiIsNeeded() && !TsumugiFindProblem() && TsumugiSettingIsOn(settings, TSUMUGI_SETTING_ENABLED);
 
-	self.title = _showsCompilers ? TsumugiText(@"jit.title") : @"Tsumugi";
 	self.selected = on;
 
 	NSArray<CCUIMenuModuleItem *> *items = _showsCompilers ? [self compilerItemsFor:settings] : [self itemsFor:settings];
@@ -67,6 +65,8 @@ static NSString *const TsumugiControlCenterBackRow = @"back";
 - (void)turnToCompilers:(BOOL)compilers {
 	_showsCompilers = compilers;
 	_page++;
+
+	self.title = compilers ? TsumugiText(@"jit.title") : @"Tsumugi";
 }
 
 // The list removes old rows once its animation ends, even if the same rows are back by then. So each page names its rows differently.
