@@ -11,7 +11,7 @@ convert() {
     local system=$1 arch=$2 out=build/libraries/$1 log=build/convert-$1-$2.log
     python3 scripts/converter/build.py $arch $system > "$log" 2>&1 || { tail -20 "$log"; return 1; }
     [ "$system $arch" != "14 arm64e" ] || python3 scripts/converter/build.py $arch $system scripts/converter/cxx.json >> "$log" 2>&1 || { tail -20 "$log"; return 1; }
-    printf 'Tsumugi%s\n' JavaScriptCore WebCore WebKit WebKitLegacy | xargs -P 2 -I{} uv run -q --no-project --with capstone python scripts/converter/thread_slots.py --write $arch $system {} >> "$log" 2>&1 || { tail -20 "$log"; return 1; }
+    printf 'Tsumugi%s\n' JavaScriptCore WebCore WebKit WebKitLegacy | xargs -P 2 -I{} uv run -q --no-project --with capstone==5.0.9 python scripts/converter/thread_slots.py --write $arch $system {} >> "$log" 2>&1 || { tail -20 "$log"; return 1; }
     [ $system = 16 ] || python3 scripts/converter/islands.py $out/*.$arch.dylib >> "$log" 2>&1 || { tail -20 "$log"; return 1; }
     [ -z "$(cat $out/*.$arch.dylib.missing.txt | sort -u | grep -v '^$')" ] || { echo "$system $arch lacks:"; cat $out/*.$arch.dylib.missing.txt | sort -u; }
     echo "converted $system $arch"
@@ -29,14 +29,18 @@ steps=()
 [ "$engine" = apple ] || scripts/engine/build.sh ${steps[@]+"${steps[@]}"}
 
 join() {
-    local system=$1 name=$2 folder=build/libraries/$1
+    local system=$1 name=$2 folder=build/libraries/$1 signed
     [ "$name-$engine" != TsumugiJavaScriptCore-own ] || folder=build/engine/libraries/$system
-    python3 scripts/converter/class_data.py $folder/$name.arm64e.dylib
-    python3 scripts/converter/cxx_library.py $folder/$name.arm64e.dylib
+    signed=$(mktemp -d)
 
     # TsumugiCxx only exists for arm64e, so it has just one file here.
-    codesign -f -s - $folder/$name.arm64*.dylib 2>/dev/null
-    lipo -create $folder/$name.arm64*.dylib -output build/universal/$system/$name.dylib
+    cp $folder/$name.arm64*.dylib "$signed"
+    python3 scripts/converter/class_data.py "$signed"/*
+    python3 scripts/converter/cxx_library.py "$signed"/*
+    python3 scripts/converter/build_id.py "$signed"/*
+    codesign -f -s - "$signed"/* 2>/dev/null
+    lipo -create "$signed"/* -output build/universal/$system/$name.dylib
+    rm -rf "$signed"
 }
 
 for system in 14 16; do

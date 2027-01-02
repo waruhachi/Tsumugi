@@ -207,7 +207,7 @@ for step in "${steps[@]}"; do
         source) make_source ;;
         compile) compile ;;
         link) link_all ;;
-        check) python3 "$here/tools/check.py" "$work/libraries" "$converted" "$project/Inputs" ;;
+        check) python3 "$here/tools/check.py" "$work/libraries" "$converted" ;;
         *) echo "there is no step $step"; exit 2 ;;
     esac
 done

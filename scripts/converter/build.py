@@ -11,14 +11,13 @@ Objective-C metadata the cache builder merged into libobjc is copied back in.
 import collections
 import json
 import os
-import re
 import struct
 import subprocess
 import sys
-import uuid
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cache import Cache, uleb
+from exports import Exports
 from job import load
 from resolve import Resolver, adrp_target, branch_target
 
@@ -176,7 +175,7 @@ class Builder:
         pick = None
         names = [self.import_renames.get(n, n) for n in names]
         for n in names:
-            if n in self.exports16 or n in self.own_exports or n in self.shim_exports:
+            if n in self.own_exports or n in self.shim_exports or n in self.exports16:
                 pick = n
                 break
         if pick is None:
@@ -1510,7 +1509,7 @@ class Builder:
         cmds.append(struct.pack('<IIII', 0x80000033, 16, ex[0], ex[1]))
         cmds.append(struct.pack('<IIIIII', 0x2, 24, strtab[0], 0, strtab[0], 4))
         cmds.append(struct.pack('<II18I', 0xB, 80, *([0] * 18)))
-        cmds.append(struct.pack('<II16s', 0x1B, 24, uuid.uuid4().bytes))
+        cmds.append(struct.pack('<II16s', 0x1B, 24, b''))
         cmds.append(struct.pack('<IIIIII', 0x32, 24, 2, self.minimum, 0x110000, 0))
         blob = b''.join(cmds)
         flags = im.flags & ~(0x80000000 | 0x04000000)
@@ -1808,7 +1807,7 @@ class Builder:
         return ordinal | (nxt << 51) | (1 << 63)
 
     def is_weak(self, name):
-        return not (name in self.exports16 or name in self.own_exports or name in self.shim_exports or name in self.support_exports)
+        return not (name in self.own_exports or name in self.shim_exports or name in self.support_exports or name in self.exports16)
 
     def library_ordinal(self, name):
         lib = self.own_exports.get(name) or self.shim_exports.get(name) or self.exports16.get(name)
@@ -2019,17 +2018,17 @@ DISABLED = {
 }
 
 
-def function_address(cache, path, image, symbol):
-    """Local symbols sit in the cache's separate symbols file, which ipsw reads."""
+def function_address(cache, image, symbol):
     library = cache.by_path[image]
     for name, flags, offset, other, imported in library.exports():
         if name.decode('latin1') == symbol:
             return library.addr + offset
-    out = subprocess.run(['ipsw', 'dyld', 'symaddr', path, symbol, '--image', image], capture_output=True, text=True).stdout
-    match = re.search(r'(0x[0-9a-f]+):[^\n]*__TEXT\.__text', out)
-    if not match:
-        raise ValueError('no function %s in %s' % (symbol, image))
-    return int(match[1], 16)
+
+    code = library.section('__TEXT', '__text')
+    found = {address for name, address in cache.private_names(library) if name == symbol and 0 <= address - code['addr'] < code['size']}
+    if len(found) != 1:
+        raise ValueError('%d functions %s in %s' % (len(found), symbol, image))
+    return found.pop()
 
 
 def hide_swift(data):
@@ -2057,7 +2056,6 @@ def main():
     opt = lo.section(None, '__objc_opt_ro')
     rel = struct.unpack('<q', c.read(opt['addr'] + 0x28, 8))[0]
     SELBASE = opt['addr'] + rel
-    exports16 = json.load(open(cfg['exports']))
     banned = {
         '/System/Library/Frameworks/SwiftUI.framework/SwiftUI',
         '/System/Library/PrivateFrameworks/AttributeGraph.framework/AttributeGraph',
@@ -2065,9 +2063,7 @@ def main():
     }
     banned |= set(cfg.get('banned', []))
     banned |= {job['path'] for job in cfg['images']}
-    moved = cfg.get('moved_exports', {})
-    exports16 = {k: moved.get(v, v) for k, v in exports16.items()}
-    exports16 = {k: v for k, v in exports16.items() if v not in banned}
+    exports16 = Exports(cfg['system'], banned, cfg.get('moved_exports', {}))
     shims = {}
     for line in open(cfg['shim_exports']) if cfg.get('shim_exports') else []:
         name, lib = line.rstrip('\n').split('\t')
@@ -2101,9 +2097,9 @@ def main():
         b.import_renames = cfg.get('import_renames', {})
         b.texts = cfg.get('texts', {})
         b.hidden_exports = set(cfg.get('hidden_exports', []))
-        b.disabled = [(function_address(c, cfg['cache'], job['path'], symbol), DISABLED[result]) for symbol, result in job.get('disabled_functions', {}).items()]
+        b.disabled = [(function_address(c, job['path'], symbol), DISABLED[result]) for symbol, result in job.get('disabled_functions', {}).items()]
         b.code_room = job.get('code_room', 0)
-        b.named_functions = {name: function_address(c, cfg['cache'], job['path'], symbol) for name, symbol in job.get('named_functions', {}).items()}
+        b.named_functions = {name: function_address(c, job['path'], symbol) for name, symbol in job.get('named_functions', {}).items()}
         data = b.build()
         if b.compact:
             data, hidden = hide_swift(data)
@@ -2119,6 +2115,7 @@ def main():
         open(job['out'] + '.missing.txt', 'w').write('\n'.join(missing))
         if b.selfix:
             print('  selfix slots', len(b.selfix))
+    exports16.finish()
 
 
 if __name__ == '__main__':

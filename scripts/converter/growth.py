@@ -1,8 +1,10 @@
-"""usage: growth.py   checks that the room left in TsumugiFirstUse.m covers how much WebKit's classes grew between the two versions"""
-import re, struct, sys
+"""usage: growth.py   checks that the room left in TsumugiFirstUse.m covers how much WebKit's classes grew between the two versions
+usage: growth.py CACHE   writes class-sizes.json from the shared cache of iOS 16.3.1 for arm64e"""
+import json, os, re, struct, sys
 from cache import Cache
 
 WEBKIT = '/System/Library/Frameworks/WebKit.framework/WebKit'
+OLD = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'class-sizes.json')
 
 
 def sizes(path):
@@ -19,7 +21,14 @@ def sizes(path):
     return found
 
 
-old = sizes('Inputs/20D67-arm64e/dyld_shared_cache_arm64e')
+if len(sys.argv) > 1:
+    with open(OLD, 'w') as opened:
+        json.dump(sizes(sys.argv[1]), opened, indent=1, sort_keys=True)
+        opened.write('\n')
+    sys.exit()
+
+with open(OLD) as opened:
+    old = json.load(opened)
 new = sizes('Inputs/WebKit-arm64e/dyld_shared_cache_arm64e')
 growth, name = max((new[name] - old[name], name) for name in old if name in new)
 room = int(re.search(r'TSUMUGI_ROOM (\d+)', open('Shared/TsumugiSwitch/TsumugiFirstUse.m').read())[1])

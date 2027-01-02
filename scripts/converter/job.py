@@ -17,5 +17,6 @@ def load(arch, system='16', path='scripts/converter/libraries.json'):
         else:
             job[key] = value
 
+    job['system'] = system
     job['arm64e'] = arch == 'arm64e'
     return job

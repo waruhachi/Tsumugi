@@ -1,6 +1,5 @@
 {
  "cache": "Inputs/WebKit-{arch}/dyld_shared_cache_{arch}",
- "exports": "Inputs/exports16.json",
  "minimum": "16",
  "deps_map": {
   "/System/Library/Frameworks/WebKit.framework/WebKit": "@loader_path/TsumugiWebKit.dylib",

@@ -1,12 +1,25 @@
 #!/bin/bash
 # usage: support.sh   builds our own libraries: TsumugiSupport for both library sets, in debug and release, and TsumugiOld, which holds what iOS 14 and 15 lack
+# TsumugiSupport has ANGLE's Metal shaders in it, which are compiled for iOS 14 from the public source.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 headers=${THEOS:?set THEOS to the Theos folder}/vendor/include
 sdk=$(xcrun -sdk iphoneos --show-sdk-path)
+tag=$(sed -n 's/^tag=//p' scripts/fixes/build.sh)
+shaders=build/shaders/$tag/angle.metallib
 warnings=(-Wall -Wextra -Wno-unused-parameter '-Wno-#warnings')
 missing=(-Wl,-U,_cccurve25519 -Wl,-U,_cced25519_make_key_pair -Wl,-U,_cced25519_make_pub -Wl,-U,_cced25519_sign -Wl,-U,_cced25519_verify -Wl,-U,_dyld_program_sdk_at_least -Wl,-U,_dyld_get_program_sdk_version -Wl,-U,_xpc_connection_get_pid -Wl,-U,_xpc_connection_set_bootstrap -Wl,-U,__CFBundleSetupXPCBootstrap -Wl,-U,_MGGetSInt32Answer)
 frameworks=(-framework Foundation -framework CFNetwork -framework CoreFoundation -framework CoreVideo -framework QuartzCore -framework UIKit)
+
+make_shaders() {
+    local compiler file=Source/ThirdParty/ANGLE/src/libANGLE/renderer/metal/shaders/mtl_internal_shaders_autogen.metal
+    [ ! -e "$shaders" ] || return 0
+    curl -fsSL --retry 5 --create-dirs "https://raw.githubusercontent.com/WebKit/WebKit/$tag/$file" -o "build/shaders/$tag/$file"
+
+    # The result names the path it was given, so that is the same everywhere. SDKROOT and xcrun would put the version of the SDK into it.
+    compiler=$(xcrun -sdk iphoneos -f metal)
+    (cd "build/shaders/$tag" && env -u SDKROOT "$compiler" -target air64-apple-ios14.0 -std=ios-metal2.3 -O2 "$file" -o angle.metallib)
+}
 
 support() {
     local system=$1 arch=$2 variant=$3 objects target flags
@@ -18,7 +31,7 @@ support() {
     for file in Support/TsumugiSupport/*.m Shared/TsumugiDevice/*.m Shared/TsumugiSettings/Tsumugi{Settings,Rules,Identity}.m; do xcrun clang "${flags[@]}" -idirafter "$headers" -fobjc-arc -c "$file" -o "$objects/$(basename "$file" .m).o"; done
 
     mkdir -p build/support/$system/$variant
-    xcrun clang -dynamiclib "${target[@]}" "$objects"/*.o -lc++abi "${frameworks[@]}" "${missing[@]}" -Wl,-sectcreate,__TEXT,__shaders,Inputs/shaders/angle.metallib -install_name @loader_path/TsumugiSupport.dylib -o build/support/$system/$variant/$arch.dylib
+    xcrun clang -dynamiclib "${target[@]}" "$objects"/*.o -lc++abi "${frameworks[@]}" "${missing[@]}" -Wl,-sectcreate,__TEXT,__shaders,"$shaders" -install_name @loader_path/TsumugiSupport.dylib -o build/support/$system/$variant/$arch.dylib
     python3 scripts/converter/class_data.py build/support/$system/$variant/$arch.dylib
     codesign -f -s - build/support/$system/$variant/$arch.dylib 2>/dev/null
     rm -rf "$objects"
@@ -40,6 +53,7 @@ old() {
     rm -rf "$objects"
 }
 
+make_shaders
 jobs=()
 for arch in arm64 arm64e; do
     old $arch & jobs+=($!)
