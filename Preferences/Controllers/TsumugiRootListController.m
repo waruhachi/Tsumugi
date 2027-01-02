@@ -14,6 +14,7 @@
 		case TsumugiProblemBlocked: return TsumugiText(@"enable.blocked");
 		case TsumugiProblemLimited: return TsumugiText(@"enable.limited");
 		case TsumugiProblemMissing: return TsumugiText(@"enable.missing");
+		case TsumugiProblemChoicy: return TsumugiText(@"enable.choicy");
 		default: return TsumugiText(@"enable.footer");
 	}
 }

@@ -11,6 +11,7 @@ static NSString *TsumugiNoticeKey(TsumugiProblem problem) {
 		case TsumugiProblemBlocked: return @"notice.blocked";
 		case TsumugiProblemLimited: return @"notice.limited";
 		case TsumugiProblemMissing: return @"notice.missing";
+		case TsumugiProblemChoicy: return @"notice.choicy";
 		case TsumugiProblemFailed: return @"notice.failed";
 		case TsumugiProblemNone: return nil;
 	}

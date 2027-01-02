@@ -42,5 +42,7 @@ TsumugiProblem TsumugiFindProblem(void) {
 		return TsumugiProblemBlocked;
 	}
 
-	return TsumugiHasLibraries() ? TsumugiProblemNone : TsumugiProblemMissing;
+	if (!TsumugiHasLibraries()) return TsumugiProblemMissing;
+
+	return TsumugiIsDeniedByChoicy() ? TsumugiProblemChoicy : TsumugiProblemNone;
 }

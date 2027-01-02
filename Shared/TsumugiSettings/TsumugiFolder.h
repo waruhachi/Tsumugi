@@ -3,6 +3,7 @@
 #import <Foundation/Foundation.h>
 #import <roothide.h>
 
+#import "TsumugiChoicy.h"
 #import "TsumugiSettings.h"
 
 // iOS 17.7 and later already have this WebKit or a newer one.
@@ -29,6 +30,7 @@ typedef NS_ENUM(NSInteger, TsumugiProblem) {
 	TsumugiProblemLimited,
 
 	TsumugiProblemMissing,
+	TsumugiProblemChoicy,
 	TsumugiProblemFailed,
 };
 

@@ -39,6 +39,12 @@ static NSString *const TsumugiControlCenterBackRow = @"back";
 	[self refresh];
 }
 
+// Nobody tells the button when Choicy's settings change.
+- (void)viewWillAppear:(BOOL)animated {
+	[super viewWillAppear:animated];
+	[self refresh];
+}
+
 // While Tsumugi is off, the other settings don't count, so the list stays closed.
 - (BOOL)shouldBeginTransitionToExpandedContentModule {
 	return self.selected;
@@ -164,6 +170,7 @@ static NSString *const TsumugiControlCenterBackRow = @"back";
 		case TsumugiProblemBlocked: return TsumugiText(@"notice.blocked");
 		case TsumugiProblemLimited: return TsumugiText(@"notice.limited");
 		case TsumugiProblemMissing: return TsumugiText(@"notice.missing");
+		case TsumugiProblemChoicy: return TsumugiText(@"notice.choicy");
 		default: return TsumugiText(@"enable.not_needed");
 	}
 }

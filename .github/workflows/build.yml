@@ -25,6 +25,9 @@ jobs:
             - name: Check who may save settings
               run: scripts/test-settings-tool.sh
 
+            - name: Check what Choicy blocks
+              run: scripts/test-choicy.sh
+
             - name: Check the switching code
               run: scripts/test-first-use.sh
 
