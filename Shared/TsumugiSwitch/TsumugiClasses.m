@@ -204,8 +204,37 @@ void TsumugiPairClass(Class class, Class replacement) {
 	CFDictionarySetValue(TsumugiClassMap, (__bridge void *)object_getClass(class), (__bridge void *)object_getClass(replacement));
 }
 
+// The runtime writes a line to standard error for every class that both frameworks have, and holds its lock while it does.
+// An app that reads its own standard error through a pipe, as WhatsApp does for its log, needs that lock to read on: the pipe fills up and both wait forever.
+// Sends those lines nowhere. Returns what TsumugiRestoreErrors needs, or -1 where nothing can fill up.
+static int TsumugiMuteErrors(void) {
+	struct stat info;
+	if (fstat(STDERR_FILENO, &info) || (!S_ISFIFO(info.st_mode) && !S_ISSOCK(info.st_mode))) return -1;
+
+	int errors = fcntl(STDERR_FILENO, F_DUPFD_CLOEXEC, STDERR_FILENO + 1);
+	int nowhere = open("/dev/null", O_WRONLY | O_CLOEXEC);
+	if (errors >= 0 && (nowhere < 0 || dup2(nowhere, STDERR_FILENO) < 0)) {
+		close(errors);
+		errors = -1;
+	}
+	if (nowhere >= 0) close(nowhere);
+
+	return errors;
+}
+
+static void TsumugiRestoreErrors(int errors) {
+	if (errors < 0) return;
+
+	dup2(errors, STDERR_FILENO);
+	close(errors);
+}
+
 static BOOL TsumugiPairClasses(const char *path, NSString *framework, CFMutableDictionaryRef pairs) {
-	if (!dlopen(framework.UTF8String, RTLD_NOW) || !dlopen(path, RTLD_NOW)) {
+	int errors = TsumugiMuteErrors();
+	void *library = dlopen(framework.UTF8String, RTLD_NOW) ? dlopen(path, RTLD_NOW) : NULL;
+	TsumugiRestoreErrors(errors);
+
+	if (!library) {
 		TsumugiReport(@"not loaded: %s", dlerror());
 		return NO;
 	}

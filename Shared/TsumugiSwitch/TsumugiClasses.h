@@ -1,8 +1,10 @@
 #pragma once
 
 #import <Foundation/Foundation.h>
+#import <fcntl.h>
 #import <objc/message.h>
 #import <objc/runtime.h>
+#import <sys/stat.h>
 
 #import "TsumugiHooks.h"
 #import "TsumugiImages.h"
