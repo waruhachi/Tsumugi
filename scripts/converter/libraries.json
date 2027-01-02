@@ -146,7 +146,8 @@
  "compact": true,
  "texts": {
   "image/jxl": "image/jx-",
-  "image/jxl,": "image/gif,"
+  "image/jxl,": "image/gif,",
+  "com.apple.WebKit.WebContent.CaptivePortal": "com.apple.WebKit.WebContent"
  },
  "class_renames": {
   "WKSecureCodingURLWrapper": "TsumugiCodingURLWrapper",

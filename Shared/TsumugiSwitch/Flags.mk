@@ -2,4 +2,5 @@
 $(TSUMUGI_SWITCH)/TsumugiBlocks.x_CFLAGS = -fno-objc-arc
 $(TSUMUGI_SWITCH)/TsumugiClasses.m_CFLAGS = -fno-objc-arc
 $(TSUMUGI_SWITCH)/TsumugiFirstUse.m_CFLAGS = -fno-objc-arc
+$(TSUMUGI_SWITCH)/TsumugiHooks.m_CFLAGS = -fno-objc-arc
 $(TSUMUGI_SWITCH)/TsumugiSwitch.x_CFLAGS = -fno-objc-arc

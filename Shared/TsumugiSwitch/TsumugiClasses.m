@@ -1,7 +1,5 @@
 #import "TsumugiClasses.h"
 
-extern const TsumugiHeader __dso_handle;
-
 #define TSUMUGI_REALIZED (1u << 31)
 #define TSUMUGI_INITIALIZED (1u << 29)
 #define TSUMUGI_SUPERCLASS 0xB5AB
@@ -103,30 +101,21 @@ static void TsumugiClearPrebuiltCaches(const TsumugiHeader *header) {
 	}
 }
 
-static BOOL TsumugiIsInside(const uint8_t *address, const TsumugiHeader *header) {
-	unsigned long size = 0;
-	const uint8_t *text = getsegmentdata(header, "__TEXT", &size);
-	return text && address >= text && address < text + size;
-}
-
-// Apple's class passes its messages on to ours after the first use. Copying that part would make ours pass them to itself.
-static BOOL TsumugiIsForwarder(const uint8_t *address) {
-	return address == ptrauth_strip((void *)_objc_msgForward, ptrauth_key_function_pointer) || TsumugiIsInside(address, &__dso_handle);
-}
-
 static void TsumugiCopyMethods(Class from, Class to) {
 	class_respondsToSelector(from, @selector(self));
 
 	Dl_info info;
 	if (!dladdr((__bridge void *)from, &info)) return;
 
+	const TsumugiHeader *framework = info.dli_fbase;
+
 	unsigned int count = 0;
 	Method *methods = class_copyMethodList(from, &count);
 
 	for (unsigned int index = 0; index < count; index++) {
 		IMP implementation = method_getImplementation(methods[index]);
-		const uint8_t *address = ptrauth_strip((void *)implementation, ptrauth_key_function_pointer);
-		if (TsumugiIsInside(address, info.dli_fbase) || TsumugiIsForwarder(address) || method_getName(methods[index]) == @selector(initialize)) continue;
+		const void *code = ptrauth_strip((void *)implementation, ptrauth_key_function_pointer);
+		if (TsumugiContains(framework, code) || TsumugiIsForwarder(code) || TsumugiIsReplaced(methods[index], framework) || method_getName(methods[index]) == @selector(initialize)) continue;
 
 		BOOL added = class_addMethod(to, method_getName(methods[index]), implementation, method_getTypeEncoding(methods[index]));
 		if (!added) TsumugiReport(@"%s %s kept ours", class_getName(from), sel_getName(method_getName(methods[index])));
@@ -277,6 +266,19 @@ BOOL TsumugiPrepareClasses(const char *directory, NSArray<NSString *> *framework
 	return paired;
 }
 
+static void TsumugiAddRealized(const void *class, const void *replacement, void *classes) {
+	if (TsumugiIsRealized((struct TsumugiClass *)class)) CFDictionarySetValue(classes, class, replacement);
+}
+
+// Nothing can have changed a class that isn't laid out yet.
+static void TsumugiMoveEarlierHooks(void) {
+	CFMutableDictionaryRef classes = CFDictionaryCreateMutable(NULL, 0, NULL, NULL);
+	CFDictionaryApplyFunction(TsumugiClassMap, TsumugiAddRealized, classes);
+
+	for (NSString *framework in TsumugiPaired) TsumugiMoveHooks(classes, TsumugiFindImage(framework.UTF8String));
+	CFRelease(classes);
+}
+
 // dyld also calls the function for every library already here. Those are done together first, so each extended class is only gone through once.
 void TsumugiSwitchLoadedImages(void (^found)(void)) {
 	TsumugiUserFound = [found copy];
@@ -290,6 +292,7 @@ void TsumugiSwitchLoadedImages(void (^found)(void)) {
 		TsumugiSwitchUser(header, _dyld_get_image_name(index), extended);
 	}
 
+	TsumugiMoveEarlierHooks();
 	TsumugiExtend(extended);
 	_dyld_register_func_for_add_image(TsumugiImageAdded);
 }

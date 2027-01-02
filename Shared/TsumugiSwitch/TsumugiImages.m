@@ -80,6 +80,22 @@ static const struct load_command *TsumugiCommand(const TsumugiHeader *header, ui
 	return NULL;
 }
 
+BOOL TsumugiContains(const TsumugiHeader *header, const void *address) {
+	const struct segment_command_64 *text = (const void *)TsumugiCommand(header, LC_SEGMENT_64, SEG_TEXT);
+	if (!text) return NO;
+
+	uintptr_t place = (uintptr_t)address - ((uintptr_t)header - text->vmaddr);
+	const struct load_command *command = (const struct load_command *)(header + 1);
+	for (uint32_t index = 0; index < header->ncmds; index++) {
+		const struct segment_command_64 *segment = (const struct segment_command_64 *)command;
+		if (command->cmd == LC_SEGMENT_64 && place >= segment->vmaddr && place - segment->vmaddr < segment->vmsize) return YES;
+
+		command = (const struct load_command *)((const char *)command + command->cmdsize);
+	}
+
+	return NO;
+}
+
 // Libraries the jailbreak inserts can come before it in dyld's list.
 const TsumugiHeader *TsumugiExecutable(void) {
 	for (uint32_t index = 0; index < _dyld_image_count(); index++) {

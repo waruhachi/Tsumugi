@@ -20,6 +20,7 @@ BOOL TsumugiWrite(void **slot, void *value);
 const TsumugiHeader *TsumugiFindImage(const char *path);
 const TsumugiHeader *TsumugiExecutable(void);
 void **TsumugiSection(const TsumugiHeader *header, const char *section, unsigned long *count);
+BOOL TsumugiContains(const TsumugiHeader *header, const void *address);
 BOOL TsumugiIsLinked(const TsumugiHeader *header, NSArray<NSString *> *libraries);
 
 // Points every use of an imported function in one image at the replacement. For functions too short to hook. Fails if there is no such use or it can't be changed.

@@ -10,6 +10,8 @@ You need a Mac with Xcode and its Metal toolchain, [this fork of Theos](https://
     scripts/test-short-functions.sh  # checks the copies of short functions on this Mac
     scripts/package.sh               # builds and checks all three packages
 
+`scripts/test-first-use.sh arm64e` checks the switching code the way Safari and the page processes run it on chips since the A12. The Mac has to allow arm64e programs.
+
 `make` on its own compiles Tsumugi's own code without the first two steps, but it can't make a package.
 
 ## Apple's files
