@@ -13,6 +13,7 @@ Set `THEOS` to the folder of that Theos, then run:
     scripts/libraries.sh             # converts the libraries, adds the fixes and builds the JavaScript engine
     scripts/test-first-use.sh        # checks the switching code on this Mac
     scripts/test-rules.sh            # checks the settings and the website rules on this Mac
+    scripts/test-settings-tool.sh    # checks which apps may save settings on this Mac
     scripts/test-short-functions.sh  # checks the copies of short functions on this Mac
     scripts/package.sh               # builds and checks all three packages
 

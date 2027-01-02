@@ -42,6 +42,13 @@ Rules reduce how many websites can reach the JIT. They don't seal websites off f
 
 ## Who can change the settings
 
-The settings file belongs to root, so a web page or an app in iOS's sandbox can't turn the JIT on. The tool that writes the file only answers root and the Settings app.
+The settings file belongs to root, so a web page or an app in iOS's sandbox can't turn the JIT on. The tool that writes the file only answers:
 
-A tweak that runs in the Settings app can use that tool, and a program outside the sandbox can pass as the Settings app. They can only save settings that the page also offers. Programs like that can already do far more on a jailbroken device.
+- root
+- the Settings app
+- SpringBoard, which has the button for Control Center
+- apps in the jailbreak's own Applications folder, such as one that shows the settings of your tweaks. Only root can put an app there.
+
+Apps from the App Store or TrollStore get no answer, and neither do Apple's other apps, such as Safari. On a locked device, the button asks for the passcode before it changes anything.
+
+A tweak that runs in one of these apps can use that tool, and a program outside the sandbox can pass as one of them. They can only save settings that the page also offers. Programs like that can already do far more on a jailbroken device.
