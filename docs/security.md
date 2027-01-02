@@ -15,6 +15,7 @@ Most of the libraries come from the last iOS 17 for each chip type: 17.7.12 for 
 
 - The engine has 126 later fixes for memory and type errors. 35 of them are for bugs that Apple's notes name and that iOS 17.7 never got fixes for. Another 187 changes stop crashes and wrong results.
 - Of the 94 bugs outside the JavaScript engine that Apple fixed after iOS 17.7.2 and that have a public fix, 59 are fixed. 28 aren't in iOS 17.7, and 6 can't be reached there. WebKit removed the fix for the last one again, because it broke websites and didn't add security.
+- A WebGL bug that Apple's notes don't name is fixed too. It looks like CVE-2026-132500 from the notes for WebKit on Linux.
 - Newer chips also get nine fixes from iPadOS 17.7.6 to 17.7.9. Attackers have used two of these bugs, CVE-2025-24201 and CVE-2025-6558.
 - CVE-2025-14174 and CVE-2025-43529 are fixed on every chip. Attackers have used both. The second one is in the full JIT.
 
