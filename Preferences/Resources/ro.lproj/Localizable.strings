@@ -1,0 +1,197 @@
+/* Button that closes a message. */
+"common.ok" = "OK";
+
+/* Button that closes a question without changing anything. */
+"common.cancel" = "Cancel";
+
+/* Switch at the top of the page. It turns the whole tweak on and off. */
+"enable.title" = "Enable";
+
+/* Shown under the switch that turns the whole tweak on and off. */
+"enable.footer" = "Restart apps for this to take effect.";
+
+/* Shown under the first switch on iOS 17.7 and later, where Tsumugi does nothing. */
+"enable.not_needed" = "Your iOS version already has this WebKit or a newer one, so Tsumugi isn't doing anything.";
+
+/* Shown under the first switch when Tsumugi can't run because the jailbreak only changes apps. The switch is off then and can't be changed. */
+"enable.blocked" = "Tsumugi isn't running. Your jailbreak only loads tweaks into apps, and Tsumugi has to load into WebKit too. Safari and your apps are using the WebKit that came with your iOS version.";
+
+/* Shown under the first switch on iOS 17 when Tsumugi can only make some websites work there. The switch is on then and can't be changed, and the only other setting on the page is "System JIT". */
+"enable.limited" = "On iOS 17, you only get website compatibility fixes for now. Safari and your apps still use the WebKit that came with your iOS version, without Tsumugi's security fixes.";
+
+/* Shown under the first switch when Tsumugi can't run because files are missing, such as after an iOS update. The switch is off then and can't be changed. */
+"enable.missing" = "Tsumugi isn't running. Its files for this iOS version are missing. Install Tsumugi again to bring them back.";
+
+/* Shown under the first switch when the settings of another tweak, Choicy, block Tsumugi. The switch is off then and can't be changed. "Tweak Troubleshooting" and "Fix" are buttons in Choicy, so use the words Choicy shows in your language, or the English ones if it doesn't have it. */
+"enable.choicy" = "Tsumugi isn't running. Choicy keeps it out of web pages. In Choicy, open Tweak Troubleshooting, tap Tsumugi, then Fix, and restart your apps.";
+
+/* Title of a message that Safari shows once when Tsumugi can't run. The next four texts are what it can say below. */
+"notice.title" = "Tsumugi isn't running";
+
+/* Message in Safari when the jailbreak only changes apps. "It" is Tsumugi, from the title. */
+"notice.blocked" = "It has to load into WebKit too, but your jailbreak only loads tweaks into apps. Safari and your apps are using the WebKit that came with your iOS version.";
+
+/* Message in Safari when files are missing, such as after an iOS update. "Its" means Tsumugi's, from the title. */
+"notice.missing" = "Its files for this iOS version are missing. Install Tsumugi again to bring them back.";
+
+/* Message in Safari when the settings of another tweak, Choicy, block Tsumugi. "It" is Tsumugi, from the title. "Tweak Troubleshooting" and "Fix" are buttons in Choicy, so use the words Choicy shows in your language, or the English ones if it doesn't have it. */
+"notice.choicy" = "Choicy keeps it out of web pages. In Choicy, open Tweak Troubleshooting, tap Tsumugi, then Fix, and restart your apps.";
+
+/* Message in Safari when Tsumugi's WebKit is there but couldn't be loaded. "Its" means Tsumugi's, from the title. */
+"notice.failed" = "Its WebKit couldn't load in Safari, so Safari is using the one that came with your iOS version.";
+
+/* Title of a message that Safari shows once on iOS 17 when Tsumugi can only make some websites work there. The next text is the message. */
+"notice.limited_title" = "Tsumugi is limited on iOS 17";
+
+/* Message in Safari on iOS 17. "Settings" is the name of Apple's app. "System JIT" is the name of a switch there, so use the same words as for the switch. */
+"notice.limited" = "You only get website compatibility fixes for now. Safari and your apps still use the WebKit that came with your iOS version, without Tsumugi's security fixes. System JIT is off, and you can turn it on in Settings > Tsumugi.";
+
+/* Header for settings that change how easily a website can attack the device. */
+"security.title" = "Security";
+
+/* Switch. WebAssembly is the name of a web standard, so don't translate it. */
+"security.webassembly" = "WebAssembly";
+
+/* Shown under the JIT and WebAssembly settings. "Full" is the last choice of the JIT setting. */
+"security.footer" = "WebAssembly needs the full JIT.";
+
+/* Switch below the other security settings. It is for the JIT of the WebKit that came with iOS, which app extensions use instead of Tsumugi's. Don't translate JIT. */
+"system.jit" = "System JIT";
+
+/* Shown under the switch "System JIT". "There" means in app extensions. Don't translate WebKit and WebAssembly. */
+"system.footer" = "Keep this off to stay safer where Tsumugi's WebKit can't load: in app extensions, such as those in the share sheet. Heavy pages are slower there, and WebAssembly doesn't work.";
+
+/* Shown under the switch "System JIT" on iOS 17, where every app uses the WebKit that came with iOS. Don't translate WebKit and WebAssembly. */
+"system.footer_limited" = "Keep this off to stay safer while Tsumugi's WebKit can't load on iOS 17. Heavy pages are slower, and WebAssembly doesn't work.";
+
+/* Name of a setting. The JIT is the part of WebKit that turns scripts into machine code. Don't translate JIT. */
+"jit.title" = "JavaScript JIT";
+
+/* Choice that leaves the JIT off. It is one of three in a menu, and the row shows it next to the name of the setting. */
+"jit.off" = "Off";
+
+/* Choice that turns on only the simplest part of the JIT. It is one of three in a menu, and the row shows it next to the name of the setting. */
+"jit.basic" = "Basic";
+
+/* Choice that turns on all of the JIT. It is one of three in a menu, and the row shows it next to the name of the setting. */
+"jit.full" = "Full";
+
+/* Title of the question asked before the basic JIT is turned on. */
+"jit.basic_title" = "Turn on the basic JIT?";
+
+/* Question asked before the basic JIT is turned on. */
+"jit.basic_message" = "Heavy pages run faster, and the parts of the JIT that attackers have used most stay off. Tsumugi includes many of Apple's later fixes, but websites still have more ways to attack this device than with the JIT off.";
+
+/* Title of the question asked before the full JIT is turned on. */
+"jit.full_title" = "Turn on the full JIT?";
+
+/* Question asked before the full JIT is turned on for every website. */
+"jit.full_message" = "Attackers have used bugs in the full JIT to take over phones through a web page, without a tap. Tsumugi includes many of Apple's later fixes, but not all of them, and new bugs turn up. Turning it on here covers every app and website, including ads. If you only need it for one website, add a rule for that website instead.";
+
+/* Button that turns the basic or the full JIT on. */
+"jit.action" = "Turn on";
+
+/* Row in the list that opens when you hold the Tsumugi button in Control Center. Tapping it shows the three choices. %@ is one of the three choices above, such as "Off". Don't translate JIT. */
+"module.jit" = "JIT: %@";
+
+/* First row of the JIT choices in Control Center. It goes back to the other settings. */
+"module.back" = "Back";
+
+/* Header for parts of WebKit that websites can use. */
+"features.title" = "Web features";
+
+/* Switch. WebGL is the name of a web standard for 3D graphics, so don't translate it. */
+"features.webgl" = "WebGL";
+
+/* Switch for the voice in calls made on websites. */
+"features.voice" = "Voice calls";
+
+/* Switch for the picture in calls made on websites. */
+"features.video" = "Video calls";
+
+/* Shown under the switches for voice and video calls. */
+"features.footer" = "Websites can't use the microphone with voice calls off, or the camera with video calls off.";
+
+/* Header above five texts that tell websites which browser and device this is. */
+"agent.title" = "User agent";
+
+/* Name of a text field. It holds the first part of the text a browser sends to tell websites what it is, such as "iPhone; CPU iPhone OS 17_7_2 like Mac OS X". */
+"agent.device" = "Device";
+
+/* Name of a text field. It holds the second part of that text, the program that draws pages, such as "AppleWebKit/605.1.15 (KHTML, like Gecko)". */
+"agent.engine" = "Engine";
+
+/* Name of a text field. It holds the last part of that text, such as "Version/17.8.1 Mobile/15E148 Safari/604.1". */
+"agent.browser" = "Browser";
+
+/* Name of a text field. Websites know it as navigator.platform. It holds the kind of device, such as iPhone. */
+"agent.platform" = "Platform";
+
+/* Name of a text field. Websites know it as navigator.vendor. It holds the company that makes the browser. */
+"agent.vendor" = "Vendor";
+
+/* Title of the message shown when what was typed or pasted can't be one of the five texts. */
+"agent.wrong_title" = "Can't use this text";
+
+/* Shown when one of the five texts has letters it can't have or is too long. */
+"agent.wrong_message" = "Use one line of up to 1024 letters, numbers and symbols, without accents or emoji.";
+
+/* Shown when a complete user agent was pasted that has no device, engine and browser part. Don't translate "Mozilla/5.0" and keep the brackets. */
+"agent.wrong_form" = "A complete user agent has to look like this: Mozilla/5.0 (device) engine browser.";
+
+/* Header above the websites that have a rule. A rule gives one website its own settings. */
+"rules.title" = "Website rules";
+
+/* Shown under the button that adds a website. */
+"rules.footer" = "Websites you add here use their own rules.";
+
+/* Button that adds a website to the list, and the title of the question it asks. */
+"rules.add" = "Add website";
+
+/* Question asked before a website is added. */
+"rules.add_message" = "Enter a website, such as example.com.";
+
+/* Button that adds the website. */
+"rules.add_action" = "Add";
+
+/* Title of the message shown when a rule can't be for what was entered. */
+"rules.wrong_title" = "Can't add this website";
+
+/* Shown when a rule can't be for what was entered. */
+"rules.wrong_message" = "Enter one website, such as example.com. Shared endings like co.uk or github.io don't work.";
+
+/* Switch in a rule for example.com that makes it count for names like shop.example.com too. */
+"rules.subdomains" = "Include subdomains";
+
+/* Shown under the switch for subdomains. %@ is a website, such as example.com. */
+"rules.names_footer" = "When this is off, the rule only covers %@, with or without www. Anything the rule turns off stays off on subdomains either way.";
+
+/* Question asked before the full JIT is turned on for one website. */
+"rules.full_message" = "Attackers have used bugs in the full JIT to take over phones through a web page, without a tap. Tsumugi includes many of Apple's later fixes, but not all of them, and new bugs turn up. Ads and everything else on this website get it too, so only turn it on for a website you trust.";
+
+/* Button that deletes one rule. */
+"rules.delete" = "Delete rule";
+
+/* Title of the question asked before one rule is deleted. */
+"rules.delete_title" = "Delete this rule?";
+
+/* Question asked before one rule is deleted. */
+"rules.delete_message" = "This website will use your main settings again.";
+
+/* Button that puts every setting back, and the title of the question it asks. */
+"reset.title" = "Reset settings";
+
+/* Question asked before every setting goes back to its standard value. */
+"reset.message" = "This puts every setting back to its default and deletes all website rules.";
+
+/* Button that puts every setting back. */
+"reset.action" = "Reset";
+
+/* Title of the message shown when a setting couldn't be saved. */
+"failure.title" = "Couldn't save";
+
+/* Shown when a setting couldn't be saved. %d is a number that tells the developer what went wrong. */
+"failure.message" = "Your change wasn't saved. Try reinstalling Tsumugi. If it still happens, report code %d.";
+
+/* Shown when an app other than Settings opened this page and can't save there. "Settings" is the name of Apple's app. */
+"failure.not_allowed" = "Tsumugi doesn't take changes from this app. Open Settings > Tsumugi and change it there.";
