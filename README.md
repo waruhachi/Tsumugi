@@ -30,6 +30,7 @@ You can install it on iOS 14.0 through 17.6, on rootful, rootless and roothide j
 - Keeps the JavaScript JIT off, because attackers use it more than any other part of WebKit. You can turn it on in the settings.
 - Fixes 95 known bugs that iOS 17.7 never got fixes for, 35 of them in the JavaScript engine. [Security](docs/security.md) says what is still open.
 - Lets you turn WebAssembly, WebGL, voice calls and video calls on or off in Settings > Tsumugi. A switch at the top turns Tsumugi itself off.
+- Has a button for Control Center that does the same. It needs CCSupport, and [Control Center](#control-center) says how to add it.
 - Has rules for single websites, so you can turn the JIT on only where you need it.
 - Lets you change the user agent, platform and vendor that websites are told.
 
@@ -60,6 +61,12 @@ If only a few websites need the JIT, leave it off and add a rule for each of the
 Changes apply right away. Open pages load again, and text you haven't sent is lost.
 
 Keeping the JIT off lowers the risk but doesn't remove it. The rest of this WebKit has known bugs too, and not all of them could be fixed. [Security](docs/security.md) has the details.
+
+## Control Center
+
+Install [CCSupport](https://github.com/opa334/CCSupport) and restart SpringBoard. Then add Tsumugi in Settings > Control Center.
+
+Tap the button to turn Tsumugi on or off. Safari closes when you do, and other apps change when you open them again. Turning it off can sign you out of websites, and the [known limits](docs/known-limits.md) say why. Hold it to choose the JIT or to switch WebAssembly, WebGL, voice calls and video calls. WebAssembly only shows with the full JIT. On a locked device, changing anything asks for your passcode.
 
 ## Localization and open source
 

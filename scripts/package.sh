@@ -20,7 +20,7 @@ build() {
     local scheme=$1 copy=$work/$1 log=build/package-$1-$variant.log final= deb blocks files binaries own link name engine
     [ $variant = release ] && final=FINALPACKAGE=1
     mkdir -p "$copy/build"
-    cp -Rc Makefile Tweak Helper Shared Support SettingsTool CheckTool Preferences layout "$copy/"
+    cp -Rc Makefile Tweak Helper Shared Support SettingsTool CheckTool Preferences ControlCenter layout "$copy/"
     ln -s "$root/Inputs" "$copy/Inputs"
     ln -s "$root/build/universal" "$copy/build/universal"
     ln -s "$root/build/support" "$copy/build/support"
@@ -46,8 +46,8 @@ build() {
     xargs -0 python3 scripts/converter/class_data.py --check < "$binaries" || { echo "$scheme: has classes that older iOS can't read"; return 1; }
     xargs -0 python3 scripts/converter/cxx_library.py --check < "$binaries" || { echo "$scheme: uses iOS 14's C++ library"; return 1; }
 
-    own=$(find "$files" -name 'Tsumugi.dylib' -o -name 'TsumugiHelper.dylib' -o -name 'TsumugiSupport.dylib' -o -name TsumugiPreferences -type f -o -name tsumugi-settings -o -path '*/usr/libexec/tsumugi/com.apple.WebKit.GPU' -o -name tsumugi-check-start)
-    [ "$(echo "$own" | wc -l)" -eq 8 ] || { echo "$scheme: parts missing"; return 1; }
+    own=$(find "$files" -name 'Tsumugi.dylib' -o -name 'TsumugiHelper.dylib' -o -name 'TsumugiSupport.dylib' -o -name TsumugiPreferences -type f -o -name TsumugiControlCenter -type f -o -name tsumugi-settings -o -path '*/usr/libexec/tsumugi/com.apple.WebKit.GPU' -o -name tsumugi-check-start)
+    [ "$(echo "$own" | wc -l)" -eq 9 ] || { echo "$scheme: parts missing"; return 1; }
     [ $variant != release ] || ! /usr/bin/grep -laE "TsumugiReport|TSUMUGI_REPORT|NSLog" $own || { echo "$scheme: has debug strings"; return 1; }
     [ "$(find "$files" -path '*lib/tsumugi/14/*.dylib' | wc -l)" -eq 12 ] && [ "$(find "$files" -path '*lib/tsumugi/16/*.dylib' | wc -l)" -eq 10 ] || { echo "$scheme: libraries missing"; return 1; }
 

@@ -56,6 +56,7 @@ A rule that changes one of the three parts stores all three and leaves out the m
 | `Shared` | The switching code and the settings, used by several parts |
 | `Support` | The libraries that fill in what an older iOS lacks |
 | `Preferences` | The settings page |
+| `ControlCenter` | The button for Control Center |
 | `SettingsTool` | Saves the settings as root |
 | `CheckTool` | Checks at install whether an iOS 17 jailbreak can load tweaks where WebKit draws pages |
 | `scripts/converter` | Changes Apple's libraries |
